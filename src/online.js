@@ -1,6 +1,7 @@
 // The record table shared by everybody: a Firebase Realtime Database spoken to over plain REST.
 // What may be written is decided by database.rules.json; nothing here is trusted by the server.
 import { who } from './score.js';
+import { decode, MAXD } from './ghost.js';
 const DB = 'https://cis-nakhtomi-default-rtdb.europe-west1.firebasedatabase.app', SEC = 'skydive-key', SENT = 'skydive-sent', TOP = 25;
 const KEYS = { s: (e) => -e[2], t: (e) => (e[7] <= 60 ? e[6] / (e[5] / 1000) : null), a: (e) => e[7] }; // smaller is better
 const slug = (n) => encodeURIComponent(who(n).replace(/\./g, ',')), ANON = who('მოთამაშე');
@@ -8,13 +9,19 @@ const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 
 export class Online {
   constructor(book, changed) {
-    this.book = book; this.changed = changed; this.at = -9e9; this.sent = new Set(load(SENT, []));
+    this.book = book; this.changed = changed; this.at = -9e9; this.ghosts = {}; this.sent = new Set(load(SENT, []));
     this.key = load(SEC, ''); if (!/^[a-f0-9]{24}$/.test(this.key)) { this.key = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, '0')).join(''); keep(SEC, this.key); }
   }
   req(path, o = {}) { return fetch(DB + path, { ...o, signal: AbortSignal.timeout(6000) }); }
   put(path, v) { return this.req(path, { method: 'PUT', body: JSON.stringify(v) }); }
   // a name belongs to the browser that took it first; without a connection every name is fine
   async claim(name) { if (!DB) return true; try { const r = await this.put(`/n/${slug(name)}.json`, this.key); return r.status !== 401 && r.status !== 403; } catch { return true; } }
+  // the recorded flight of a map's best player: {k, n, d}
+  async ghost(p) { if (!DB) return; try { const r = await this.req(`/g/${p}.json`), g = r.ok && await r.json(); if (g && typeof g.k === 'number' && g.k < 0 && g.k >= -30000 && decode(g.d)) this.ghosts[p] = { k: g.k, n: this.book.clean(g.n) || 'მოთამაშე', d: g.d }; } catch { /* offline */ } }
+  async sendGhost(e, d) {
+    const p = e[3], k = -e[2]; if (!DB || d.length > MAXD || who(e[1]) === ANON) return; await this.ghost(p); if (this.ghosts[p] && this.ghosts[p].k <= k) return;
+    try { const u = who(e[1]).replace(/\./g, ','); await this.put(`/b/${p}/s/${slug(e[1])}.json`, { k, e }); const r = await this.put(`/g/${p}.json`, { k, n: e[1], u, d }); if (r.ok) this.ghosts[p] = { k, n: e[1], d }; } catch { /* the local copy stays */ }
+  }
   // sends what the server has not seen yet, then reads the best of every map
   async sync(force) {
     if (this.busy) { this.more ||= force; return; } if (!DB || !force && performance.now() - this.at < 20000) return; this.busy = true; this.at = performance.now();

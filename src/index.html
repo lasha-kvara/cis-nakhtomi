@@ -109,7 +109,7 @@ kbd{display:inline-block;min-width:28px;text-align:center;background:rgba(9,15,2
 .bd .me{background:#111;color:#fff}.bd .me small{color:#cfd3d2}.bd .lead,.bd .lead.me{background:var(--key);color:#111}.bd .lead small{color:#3b3608}.bd .has{padding-block:7px}
 .bh{background:#111;color:#fff;font-size:20px;font-weight:800;font-stretch:75%;padding:7px 14px;margin:0;display:block}
 #brd{position:absolute;z-index:1;left:26px;top:24px;width:276px}#brd li{min-height:40px;padding-block:0}#brd small{display:inline;margin-left:8px}
-.tag{position:absolute;left:0;top:0;font-size:15px;font-weight:700;white-space:nowrap;padding:3px 10px;background:rgba(9,15,20,.6);border-radius:20px;text-shadow:none}.tag.off{background:var(--hot);color:#10181a}.tag.gold{background:var(--key);color:#10181a}.tag.hoop.off,.tag.gold.off{background:#fff;color:#10181a}
+.tag{position:absolute;left:0;top:0;font-size:15px;font-weight:700;white-space:nowrap;padding:3px 10px;background:rgba(9,15,20,.6);border-radius:20px;text-shadow:none}.tag.ghost{background:rgba(9,30,48,.72);color:#bfe6ff}.tag.off{background:var(--hot);color:#10181a}.tag.ghost.off{background:#bfe6ff;color:#10181a}.tag.gold{background:var(--key);color:#10181a}.tag.hoop.off,.tag.gold.off{background:#fff;color:#10181a}
 #recPl{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
 #recs{margin:10px 0}
 .how{margin:0}.how div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:14.5px}.how dd{margin:0;font-weight:700;white-space:nowrap}#res h3{font-size:16px;margin:0 0 2px}#res .pri,#res .sec{flex:none}
@@ -156,6 +156,7 @@ kbd{display:inline-block;min-width:28px;text-align:center;background:rgba(9,15,2
    <p class="note" id="gmodeN"></p>
    <div id="startBox"><h2>საიდან ხტები</h2><div id="start" class="seg"><button data-v="cliff">კლდიდან</button><button data-v="heli">ვერტმფრენიდან</button></div><h2>მართვა</h2><div id="steer" class="seg"><button data-v="0">კლავიატურა</button><button data-v="1">მაუსი და კლავიატურა</button></div><p class="note">მაუსით: კურსორი საითაც მიგაქვს, იქით მიფრინავ, ღილაკზე დაჭერა კი ყვინთავს. ტელეფონზე თითი ეკრანზე გაასრიალე.</p></div>
    <div id="altBox"><h2><label for="alt">სიმაღლე</label><output id="altV"></output></h2><input id="alt" type="range" min="1000" max="9000" step="100"><p class="note" id="altN"></p></div>
+   <h2>რეკორდსმენის აჩრდილი</h2><div id="ghostS" class="seg"><button data-v="1">ჩართული</button><button data-v="0">გამორთული</button></div><p class="note">მარტო ფრენისას საუკეთესო ფრენა შენ გვერდით მეორდება. <span id="ghN"></span></p>
    <h2>ამინდი</h2><div id="weather"></div>
    <h2><label for="time">დრო</label><output id="timeV"></output></h2><input id="time" type="range" min="0" max="23.95" step=".05"><div id="times" class="seg"></div>
    <h2><label for="wind">ქარი მიწასთან</label><output id="windV"></output></h2><input id="wind" type="range" min="0" max="14" step=".5">

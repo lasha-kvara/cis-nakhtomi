@@ -16,3 +16,6 @@ export const S = {
   uFog: v(new THREE.Vector4(0, 0, 100, 0)), uNF: v(new THREE.Vector4(.1, 400, 1, 300000)),
 };
 export const pick = (...k) => Object.fromEntries(k.map((n) => [n, S[n]]));
+
+// the far scene is cut off closer than uNF.z (40 m when high up), so figures stay in the near scene well past that
+export const nearD = () => Math.max(28, S.uNF.value.z * 1.5);

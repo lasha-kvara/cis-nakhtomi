@@ -32,15 +32,16 @@ const LB = THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightI
   'getDirectionalLightInfo( directionalLight, directLight ); directLight.color*=sceneShadow();');
 if (!LB.includes('sceneShadow')) throw new Error('three.js light chunk changed');
 
+export const GHOST = { on: false, k: { value: 1 } }; // materials made while `on` are see-through and glow at the rim
 export const MATID = { v: 0 }; // overrides the object id while the partner's materials are created
 // Physical material wired into the game's own shadows, clouds and material-ID channel.
 // o: {id, far, vHead, vert, head, color, normal, rough, emis, uniforms, shadow}
 export function mat(params, o = {}) {
-  const m = new THREE.MeshPhysicalMaterial(params), key = JSON.stringify(o, (k, v) => (k === 'uniforms' || k === 'id' ? undefined : v)) + m.transparent, uMatId = { value: MATID.v || o.id || 0 };
+  const m = new THREE.MeshPhysicalMaterial(params), key = JSON.stringify(o, (k, v) => (k === 'uniforms' || k === 'id' ? undefined : v)) + m.transparent + GHOST.on, gh = GHOST.on, uMatId = { value: MATID.v || o.id || 0 };
   m.customProgramCacheKey = () => key;
   if (m.transparent) { m.blending = THREE.CustomBlending; m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; m.depthWrite = false; }
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, S, o.uniforms, { uMatId });
+    Object.assign(s.uniforms, S, o.uniforms, { uMatId, uGk: GHOST.k });
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vWP;varying vec3 vOb;uniform float uTime;${o.vHead || ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvOb=position;${o.vert || ''}`)
@@ -54,7 +55,7 @@ export function mat(params, o = {}) {
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vWP;varying vec3 vOb;uniform float uNight,uWet,uSnow,uBiome;
        ${COMMON.replace(/#ifndef PI[\s\S]*?#endif/, '')}${NOISE2}${LIGHT}${CLOUD}${SHADOW}${TERR}
-       uniform float uSunVis,uGround,uClipY,uMatId;
+       uniform float uSunVis,uGround,uClipY,uMatId,uGk;
        float sceneShadow(){vec3 gn=normalize(cross(dFdx(vWP),dFdy(vWP)));if(!gl_FrontFacing)gn=gn;gn*=sign(dot(gn,cameraPosition-vWP)+1e-9);
         return ${o.shadow || (o.far ? 'mapShadow(vWP,gn,gl_FragCoord.xy)*terSh(vWP.xz)*cloudSh(vWP)' : 'mapShadow(vWP,gn,gl_FragCoord.xy)*uSunVis*cloudSh(vWP)')};}
        ${o.far ? '' : TRACE}
@@ -64,7 +65,7 @@ export function mat(params, o = {}) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.normal || ''}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n{vec3 fL=fieldLamp(vWP.xz,vWP.y-uGround,uNight);if(fL.r>1e-4){vec2 c=vWP.x<-170.?vec2(-345.,60.):vec2(0.);vec3 l=normalize((viewMatrix*vec4(vec3(c.x-14.,uGround+16.,c.y+18.)-vWP,0.)).xyz);totalEmissiveRadiance+=diffuseColor.rgb*fL*(.3+.9*max(dot(normal,l),0.));}}\n${o.emis || ''}`)
       .replace('#include <lights_fragment_begin>', LB).replace('#include <lights_fragment_maps>', o.far || o.id === 9 ? '#include <lights_fragment_maps>' : LM)
-      .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${m.transparent ? '' : `gl_FragColor.a=uMatId;`}`);
+      .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${gh ? '{float fa=smoothstep(9.,30.,length(vViewPosition));float fr=pow(1.-abs(dot(normal,normalize(vViewPosition))),1.6);if(ign(gl_FragCoord.xy,uFrame)>uGk*mix(mix(.42,.95,fa),1.,fr))discard;gl_FragColor.rgb=gl_FragColor.rgb*.12*(1.-fa)+mix(vec3(.42,.78,1.),vec3(.03,.42,1.),fa)*(ambUp()*.55+keyCol(vWP.y)*.1)*(.35+1.5*fr);}' : ''}${m.transparent ? '' : `gl_FragColor.a=uMatId;`}`);
   };
   return m;
 }
