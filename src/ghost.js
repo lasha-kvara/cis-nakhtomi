@@ -33,7 +33,7 @@ export function decode(d) {
 }
 
 // flights of this browser, one per map: {place: {k, n, d}}
-export const mine = { all() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }, get(p) { const g = this.all()[p]; return g && typeof g.k === 'number' && typeof g.n === 'string' ? g : null; }, put(p, g) { const a = this.all(); a[p] = g; try { localStorage.setItem(KEY, JSON.stringify(a)); } catch { /* private mode */ } } };
+export const mine = { all() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }, get(p) { const g = this.all()[p]; return g && typeof g.k === 'number' && typeof g.n === 'string' ? g : null; }, put(p, g) { const a = this.all(); if (typeof p === 'string') for (const k in a) if (k[0] === 'd') delete a[k]; a[p] = g; /* of the daily flights only the newest day stays */ try { localStorage.setItem(KEY, JSON.stringify(a)); } catch { /* private mode */ } } };
 
 export class Ghost {
   constructor(near, far) { this.near = near; this.far = far; this.L = null; this.live = false; this.pos = new V(); }

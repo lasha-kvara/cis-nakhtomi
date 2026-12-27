@@ -1,4 +1,5 @@
 import { who } from './score.js';
+import { today, left, dayDate } from './daily.js';
 import { isWing, WEATHER, PLACES, TIMES, SW, PATS, MODES, GFXUI } from './data.js';
 import m0 from './maps/0.jpg'; import m1 from './maps/1.jpg'; import m2 from './maps/2.jpg'; import m3 from './maps/3.jpg'; import m4 from './maps/4.jpg'; import m5 from './maps/5.jpg'; import m6 from './maps/6.jpg'; import m7 from './maps/7.jpg'; import m8 from './maps/8.jpg'; import m9 from './maps/9.jpg';
 const MAPS = [m0, m1, m2, m3, m4, m5, m6, m7, m8, m9], num = (x) => x.toLocaleString('de-DE').replace('.', '\u00a0');
@@ -16,6 +17,7 @@ const strip = (i, name, val, o = {}) => {
   const li = document.createElement('li'), mk = (p, t, x, c) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; p.append(e); return e; };
   mk(li, 'i', i); const n = mk(li, 'span', name, 'nm'); if (o.sub) mk(n, 'small', o.sub); mk(li, 'b', val); li.className = [i === 1 && 'lead', o.me && 'me', o.sub && 'has'].filter(Boolean).join(' '); return li;
 };
+const MON = ['იანვარი', 'თებერვალი', 'მარტი', 'აპრილი', 'მაისი', 'ივნისი', 'ივლისი', 'აგვისტო', 'სექტემბერი', 'ოქტომბერი', 'ნოემბერი', 'დეკემბერი'];
 const TAKEN = 'ეს სახელი უკვე დაკავებულია. აირჩიე სხვა.';
 const SHEETS = { jump: 'ხტომის მომზადება', coop: 'ერთად თამაში', rec: 'რეკორდები', gear: 'აღჭურვილობა', gfx: 'პარამეტრები' };
 const SPK = '<path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5z"/>', ico = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -29,7 +31,7 @@ export class UI {
     E.times.innerHTML = TIMES.map(([n, t]) => `<button data-v="${t}">${n}</button>`).join('');
     E.gfx.innerHTML = GFXUI.map(([k, n, o, d]) => `<h2>${n}</h2><div class="seg" data-g="${k}">${(o || MODES).map(([v, x]) => `<button data-v="${v}">${x}</button>`).join('')}</div>${d ? `<p class="note">${d}</p>` : ''}`).join('');
     E.gfx.addEventListener('click', (e) => { const b = e.target.closest('button'), k = b?.parentElement.dataset.g; if (k) this.change(k, ['q', 'mode'].includes(k) ? b.dataset.v : +b.dataset.v); });
-    E.recBy.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { this.by = b.dataset.v; this.board(); } }); E.recPl.innerHTML = [['-1', 'ყველა', ''], ...PLACES.map((p, i) => [i, p.n, p.w ? 1 : 0])].map(([v, n, w]) => `<button data-v="${v}" data-w="${w}">${n}</button>`).join(''); E.recMd.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { this.wg = b.dataset.v === '1'; this.pl = -1; this.board(); } }); this.last = [0, 6]; this.last[+isWing(set.place)] = set.place; E.gmode.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && +b.dataset.v !== +isWing(this.set.place)) this.change('place', this.last[+b.dataset.v]); }); E.recPl.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { this.pl = +b.dataset.v; this.board(); } });
+    E.recBy.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { this.by = b.dataset.v; this.board(); } }); E.recPl.innerHTML = [['-1', 'ყველა', ''], ...PLACES.map((p, i) => [i, p.n, p.w ? 1 : 0])].map(([v, n, w]) => `<button data-v="${v}" data-w="${w}">${n}</button>`).join(''); E.recMd.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { this.dy = b.dataset.v === '2'; if (!this.dy) this.wg = b.dataset.v === '1'; this.pl = -1; this.board(); } }); this.last = [0, 6]; this.last[+isWing(set.place)] = set.place; E.gmode.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const v = +b.dataset.v; if (v === 2) { if (!this.dayOn) on.daily(true); } else if (this.dayOn) on.daily(false, this.last[v]); else if (v !== +isWing(this.set.place)) this.change('place', this.last[v]); }); E.recPl.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { this.pl = +b.dataset.v; this.board(); } });
     E.pats.innerHTML = PATS.map((n, i) => `<button data-v="${i}">${n}</button>`).join('');
     const pick = (box, key, num) => box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) this.change(key, num ? +b.dataset.v : b.dataset.v); });
     pick(E.places, 'place', 1); pick(E.weather, 'weather'); pick(E.times, 'time', 1); pick(E.pats, 'pat', 1); pick(E.start, 'start'); pick(E.steer, 'steer', 1); pick(E.ghostS, 'ghost', 1);
@@ -44,13 +46,13 @@ export class UI {
     E.nm.addEventListener('close', () => { if (!this.named) return this.askName(''); const f = this.nmDone; this.nmDone = null; f?.(); }); // no playing without a name
     this.sync(); this.tab(null);
   }
-  change(k, v) { this.set[k] = v; this.on.change(k, v); this.sync(); }
+  change(k, v) { if (this.dayOn && ['place', 'weather', 'time', 'alt', 'wind', 'start'].includes(k)) return; this.set[k] = v; this.on.change(k, v); this.sync(); }
   tab(t) { // a side sheet over the first screen, or none
     this.open = t; const E = this.el; E.sheet.hidden = !t; E.menu.classList.toggle('sh', !!t); $$('#menu [data-t]').forEach((b) => b.setAttribute('aria-expanded', b.dataset.t === t)); if (t) { E.shT.textContent = SHEETS[t]; $$('.pane').forEach((p) => { p.hidden = p.dataset.p !== t; }); $('.scr').scrollTop = 0; } this.on.tab(t || 'jump');
   }
   sync() {
     const s = this.set, E = this.el, mark = (b, v) => $$('button', b).forEach((x) => x.setAttribute('aria-pressed', x.dataset.v === String(v)));
-    const wg = isWing(s.place); this.last[+wg] = s.place; mark(E.gmode, +wg); mark(E.start, s.start); mark(E.steer, s.steer); mark(E.ghostS, s.ghost); $$('button', E.places).forEach((b) => { b.hidden = (b.dataset.w === '1') !== wg; }); E.startBox.hidden = !wg; E.altBox.hidden = wg; this.head(); E.gmodeN.textContent = wg ? 'ვინგსუტით ხეობაში მიფრინავ 200–380 კმ/სთ-ით, კლდეებს შორის, და ბოლოს პარაშუტს ხსნი.' : 'თვითმფრინავიდან ხტომა, თავისუფალი ვარდნა და პარაშუტით დაფრენა.'; if (this.wgS !== wg) { this.wgS = this.wg = wg; this.pl = -1; if (this.book) this.board(); }
+    const wg = isWing(s.place); document.body.classList.toggle('day', !!this.dayOn); if (!this.dayOn) this.last[+wg] = s.place; mark(E.gmode, this.dayOn ? 2 : +wg); mark(E.start, s.start); mark(E.steer, s.steer); mark(E.ghostS, s.ghost); $$('button', E.places).forEach((b) => { b.hidden = (b.dataset.w === '1') !== wg; }); E.startBox.hidden = !wg; E.altBox.hidden = wg; this.head(); E.gmodeN.textContent = this.dayOn ? 'დღეს ყველას ერთი რუკა, ამინდი, დრო და რგოლები აქვს. სცადე რამდენჯერაც გინდა, ცხრილში საუკეთესო შედეგი რჩება.' : wg ? 'ვინგსუტით ხეობაში მიფრინავ 200–380 კმ/სთ-ით, კლდეებს შორის, და ბოლოს პარაშუტს ხსნი.' : 'თვითმფრინავიდან ხტომა, თავისუფალი ვარდნა და პარაშუტით დაფრენა.'; if (this.wgS !== wg) { this.wgS = this.wg = wg; this.pl = -1; if (this.book) this.board(); }
     mark(E.places, s.place); mark(E.weather, s.weather); $$('#gfx [data-g]').forEach((b) => mark(b, s[b.dataset.g])); E.sharp.value = s.sharp; E.sharpV.textContent = Math.round(s.sharp * 100) + '%'; E.bright.value = s.bright; E.brightV.textContent = (s.bright > 0 ? '+' : '') + s.bright.toFixed(1); E.fov.value = s.fov; E.fovV.textContent = (54 + s.fov) + '°'; mark(E.pats, s.pat); mark(E.quick, s.weather); $$('button', E.times).forEach((b) => b.setAttribute('aria-pressed', Math.abs(+b.dataset.v - s.time) < .02));
     E.alt.value = s.alt; E.altV.textContent = s.alt.toLocaleString('de-DE').replace('.', ' ') + ' მ'; const ff = Math.max(0, (s.alt - 1000) / 53 + 4); E.altN.textContent = s.alt <= 1300 ? 'პარაშუტი მაშინვე გახსენი' : `თავისუფალი ვარდნა ≈ ${Math.round(ff)} წმ`;
     E.time.value = s.time; E.timeV.textContent = hm(s.time); E.wind.value = s.wind; E.windV.textContent = s.wind.toFixed(1) + ' მ/წმ'; $$('.sw').forEach((r) => { mark(r, s[r.dataset.k]); $('input', r).value = s[r.dataset.k]; }); { const n = s.sound ? 'ხმის გამორთვა' : 'ხმის ჩართვა'; if (E.snd.title !== n) { E.snd.title = n; E.snd.setAttribute('aria-label', n); E.snd.innerHTML = ico(SPK + (s.sound ? '<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>')); } } this.canopy();
@@ -59,11 +61,16 @@ export class UI {
   // the big name and the line of facts on the first screen
   head() {
     const s = this.set, E = this.el, wg = isWing(s.place), p = PLACES[s.place]; if (E.pname.textContent !== p.n) { E.pname.textContent = p.n; const b = E.places.children[s.place]; E.places.scrollTo?.({ left: b.offsetLeft - E.places.clientWidth / 2 + 80 }); }
-    E.set.innerHTML = [wg ? (s.start === 'heli' ? 'ვერტმფრენიდან' : 'კლდიდან') : num(s.alt) + ' მ', hm(s.time), WEATHER[s.weather].n].map((x) => `<span>${x}</span>`).join('') + '<u>შეცვლა</u>';
+    E.set.innerHTML = [wg ? (s.start === 'heli' ? 'ვერტმფრენიდან' : 'კლდიდან') : num(s.alt) + ' მ', hm(s.time), WEATHER[s.weather].n].map((x) => `<span>${x}</span>`).join('') + `<u>${this.dayOn ? 'მართვა და აჩრდილი' : 'შეცვლა'}</u>`;
   }
   // asks who is playing; without a name yet the question cannot be skipped
   askName(cur, done, taken) { const E = this.el; this.named = !!cur; if (done) this.nmDone = done; E.nmX.hidden = !cur; E.nmI.value = cur || ''; E.nmE.textContent = taken ? TAKEN : ''; if (!E.nm.open) E.nm.showModal(); E.nmI.focus(); E.nmI.select(); }
-  ghost(g) { this.el.ghN.textContent = g ? `ახლა ამ რუკაზე: ${g.n}, ${num(g.s)} ქულა.` : 'ამ რუკაზე ჩაწერილი ფრენა ჯერ არ არის. პირველი შენ იქნები.'; }
+  // today's table: under the title of the challenge, among the records and on the result
+  day(L) {
+    const E = this.el, dt = dayDate(today()), m = Math.ceil(left() / 6e4), at = L.findIndex((e) => who(e[1]) === who(this.el.who._n || '')); this.dl = L; E.dayT.textContent = `${dt.getUTCDate()} ${MON[dt.getUTCMonth()]}. ახალი გამოწვევა ${m >= 60 ? Math.floor(m / 60) + ' სთ ' : ''}${m % 60} წთ-ში.`;
+    const T = L.slice(0, 3).map((e, i) => [e, i]); if (at > 2) T[2] = [L[at], at]; E.dayL.replaceChildren(...T.map(([e, i]) => strip(i + 1, e[1], num(e[2]), { me: i === at }))); E.dayNo.hidden = L.length > 0; if (this.book) this.board();
+  }
+  ghost(g) { this.el.ghN.textContent = g ? `${this.dayOn ? 'დღეს საუკეთესო ჩაწერილი ფრენა' : 'ახლა ამ რუკაზე'}: ${g.n}, ${num(g.s)} ქულა.` : this.dayOn ? 'დღეს ჩაწერილი ფრენა ჯერ არ არის.' : 'ამ რუკაზე ჩაწერილი ფრენა ჯერ არ არის. პირველი შენ იქნები.'; }
   mode(m) { document.body.dataset.m = m; if (m !== 'menu') this.tab(null); }
   hud(d) {
     const E = this.el, t = (e, v) => { if (e._t !== v) { e._t = v; e.textContent = v; } }, hide = (e, v) => { if (e._d !== v) { e._d = v; e.toggleAttribute('hidden', v); } }, arc = (e, k) => { const v = (Math.max(0, Math.min(1, k)) * 100).toFixed(1); if (e._k !== v) { e._k = v; e.style.strokeDasharray = v + ' 200'; e.style.opacity = +v < .5 ? 0 : 1; } };
@@ -103,11 +110,11 @@ export class UI {
   // record table; names may come from other players, so they go in as text
   board(book, mark) {
     if (book) this.book = book; if (mark !== undefined) this.mk = who(mark); const by = this.by ||= 'score', pl = this.pl ??= -1, E = this.el, N = num, tm = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-    $$('button', E.recBy).forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === by)); $$('button', E.recPl).forEach((b) => b.setAttribute('aria-pressed', +b.dataset.v === pl)); const wg = !!this.wg; $$('button', E.recPl).forEach((b) => { b.hidden = b.dataset.w !== '' && (b.dataset.w === '1') !== wg; }); $$('button', E.recMd).forEach((b) => b.setAttribute('aria-pressed', (b.dataset.v === '1') === wg)); E.howW.hidden = !wg; E.howP.hidden = wg;
+    $$('button', E.recBy).forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === by)); $$('button', E.recPl).forEach((b) => b.setAttribute('aria-pressed', +b.dataset.v === pl)); const wg = !!this.wg; $$('button', E.recPl).forEach((b) => { b.hidden = b.dataset.w !== '' && (b.dataset.w === '1') !== wg; }); $$('button', E.recMd).forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === (this.dy ? '2' : wg ? '1' : '0'))); E.recBy.hidden = E.recPl.hidden = !!this.dy; E.howW.hidden = !wg; E.howP.hidden = wg;
     const val = { score: (e) => N(e[2]), time: (e) => tm(e[6]), acc: (e) => e[7].toFixed(1) + ' მ' };
     const row = (e, i, k) => strip(i + 1, e[1], val[k](e), { me: who(e[1]) === this.mk, sub: [PLACES[e[3]]?.n, WEATHER[e[4]]?.n, N(e[5]) + '\u00a0მ', e[9] > 1 ? e[9] + ' მოთამაშე' : '', ((d) => d.getDate() + ' ' + ['იან', 'თებ', 'მარ', 'აპრ', 'მაი', 'ივნ', 'ივლ', 'აგვ', 'სექ', 'ოქტ', 'ნოე', 'დეკ'][d.getMonth()])(new Date(e[10]))].filter(Boolean).join(', ') });
-    const L = this.book.rank(by, pl, wg).slice(0, 25); E.recs.replaceChildren(...L.map((e, i) => row(e, i, by))); E.recNo.hidden = L.length > 0; E.recWhy.textContent = { score: 'თითოეული მოთამაშის საუკეთესო შედეგი ქულების მიხედვით.', time: 'მხოლოდ სამიზნიდან 60 მეტრში დაფრენილი ხტომები. ადგილს სიმაღლის ერთ კილომეტრზე დახარჯული დრო წყვეტს.', acc: 'ვინ დაფრინდა სამიზნის ცენტრთან უფრო ახლოს.' }[by];
-    const T = this.book.rank('score', -1, wg), at = T.findIndex((e) => who(e[1]) === this.mk), S0 = Math.max(0, Math.min(at - 2, T.length - 5)); E.resTop.replaceChildren(...T.slice(S0, S0 + 5).map((e, i) => row(e, S0 + i, 'score')));
+    const L = this.dy ? (this.dl || []).slice(0, 25) : this.book.rank(by, pl, wg).slice(0, 25); E.recs.replaceChildren(...L.map((e, i) => row(e, i, this.dy ? 'score' : by))); E.recNo.hidden = L.length > 0; E.recWhy.textContent = this.dy ? 'დღევანდელი გამოწვევის ცხრილი. შუაღამისას თავიდან იწყება.' : { score: 'თითოეული მოთამაშის საუკეთესო შედეგი ქულების მიხედვით.', time: 'მხოლოდ სამიზნიდან 60 მეტრში დაფრენილი ხტომები. ადგილს სიმაღლის ერთ კილომეტრზე დახარჯული დრო წყვეტს.', acc: 'ვინ დაფრინდა სამიზნის ცენტრთან უფრო ახლოს.' }[by];
+    E.resH.textContent = this.dayOn ? 'დღის გამოწვევა' : 'რეკორდები'; const T = this.dayOn ? this.dl || [] : this.book.rank('score', -1, wg), at = T.findIndex((e) => who(e[1]) === this.mk), S0 = Math.max(0, Math.min(at - 2, T.length - 5)); E.resTop.replaceChildren(...T.slice(S0, S0 + 5).map((e, i) => row(e, S0 + i, 'score')));
   }
   result(r) { const E = this.el; E.rT.textContent = r.title; E.rD.textContent = r.text; E.rS.textContent = r.score; E.rows.innerHTML = r.rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''); this.mode('result'); }
 }

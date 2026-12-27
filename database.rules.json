@@ -53,6 +53,58 @@
           ".validate": false
         }
       }
+    },
+    "d": {
+      "$d": {
+        "b": {
+          ".read": "query.limitToFirst <= 25",
+          ".indexOn": "k",
+          "$n": {
+            ".write": "newData.exists() && (!data.exists() || newData.child('k').val() < data.child('k').val())",
+            ".validate": "$n.length <= 24 && newData.hasChildren(['k', 'y', 'e']) && newData.child('y').isNumber() && '' + newData.child('y').val() === $d && now + 14400000 >= newData.child('y').val() * 86400000 && now + 14400000 < newData.child('y').val() * 86400000 + 90000000 && newData.child('k').isNumber() && newData.child('k').val() === 0 - newData.child('e/2').val() && newData.child('e/0').isString() && newData.child('e/0').val().matches(/^[a-z0-9]{1,14}$/) && newData.child('e/1').isString() && newData.child('e/1').val().length >= 1 && newData.child('e/1').val().length <= 16 && newData.child('e/2').isNumber() && newData.child('e/2').val() > 0 && newData.child('e/2').val() <= 30000 && newData.child('e/3').isNumber() && newData.child('e/3').val() >= 0 && newData.child('e/3').val() <= 9 && newData.child('e/4').isString() && newData.child('e/4').val().length <= 10 && newData.child('e/5').isNumber() && newData.child('e/5').val() >= 0 && newData.child('e/5').val() <= 10000 && newData.child('e/6').isNumber() && newData.child('e/6').val() >= 0 && newData.child('e/7').isNumber() && newData.child('e/7').val() >= 0 && newData.child('e/8').isNumber() && newData.child('e/9').isNumber() && newData.child('e/10').isNumber() && newData.child('e/10').val() <= now + 86400000",
+            "k": {
+              ".validate": true
+            },
+            "y": {
+              ".validate": true
+            },
+            "e": {
+              "$i": {
+                ".validate": "$i.matches(/^([0-9]|10)$/)"
+              }
+            },
+            "$x": {
+              ".validate": false
+            }
+          }
+        },
+        "g": {
+          ".read": true,
+          ".write": "newData.exists() && (!data.exists() || newData.child('k').val() < data.child('k').val())",
+          ".validate": "newData.hasChildren(['k', 'n', 'u', 'y', 'd']) && newData.child('y').isNumber() && '' + newData.child('y').val() === $d && now + 14400000 >= newData.child('y').val() * 86400000 && now + 14400000 < newData.child('y').val() * 86400000 + 90000000 && newData.child('k').isNumber() && newData.child('k').val() < 0 && newData.child('n').isString() && newData.child('n').val().length >= 1 && newData.child('n').val().length <= 16 && newData.child('u').isString() && newData.child('u').val().length >= 1 && newData.child('u').val().length <= 24 && newData.child('d').isString() && newData.child('d').val().length <= 40000 && root.child('d/' + $d + '/b/' + newData.child('u').val() + '/k').val() <= newData.child('k').val()",
+          "k": {
+            ".validate": true
+          },
+          "n": {
+            ".validate": true
+          },
+          "u": {
+            ".validate": true
+          },
+          "y": {
+            ".validate": true
+          },
+          "d": {
+            ".validate": true
+          },
+          "$x": {
+            ".validate": false
+          }
+        },
+        "$x": {
+          ".validate": false
+        }
+      }
     }
   }
 }

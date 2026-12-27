@@ -16,11 +16,16 @@ export class Online {
   put(path, v) { return this.req(path, { method: 'PUT', body: JSON.stringify(v) }); }
   // a name belongs to the browser that took it first; without a connection every name is fine
   async claim(name) { if (!DB) return true; try { const r = await this.put(`/n/${slug(name)}.json`, this.key); return r.status !== 401 && r.status !== 403; } catch { return true; } }
-  // the recorded flight of a map's best player: {k, n, d}
-  async ghost(p) { if (!DB) return; try { const r = await this.req(`/g/${p}.json`), g = r.ok && await r.json(); if (g && typeof g.k === 'number' && g.k < 0 && g.k >= -30000 && decode(g.d)) this.ghosts[p] = { k: g.k, n: this.book.clean(g.n) || 'მოთამაშე', d: g.d }; } catch { /* offline */ } }
-  async sendGhost(e, d) {
-    const p = e[3], k = -e[2]; if (!DB || d.length > MAXD || who(e[1]) === ANON) return; await this.ghost(p); if (this.ghosts[p] && this.ghosts[p].k <= k) return;
-    try { const u = who(e[1]).replace(/\./g, ','); await this.put(`/b/${p}/s/${slug(e[1])}.json`, { k, e }); const r = await this.put(`/g/${p}.json`, { k, n: e[1], u, d }); if (r.ok) this.ghosts[p] = { k, n: e[1], d }; } catch { /* the local copy stays */ }
+  // the recorded best flight of a map (0-9) or of a day ('d20814'): {k, n, d}
+  async ghost(p) { if (!DB) return; try { const r = await this.req(typeof p === 'number' ? `/g/${p}.json` : `/d/${p.slice(1)}/g.json`), g = r.ok && await r.json(); if (g && typeof g.k === 'number' && g.k < 0 && g.k >= -30000 && decode(g.d)) this.ghosts[p] = { k: g.k, n: this.book.clean(g.n) || 'მოთამაშე', d: g.d }; } catch { /* offline */ } }
+  async sendGhost(e, d, p = e[3]) {
+    const k = -e[2]; if (!DB || d.length > MAXD || who(e[1]) === ANON) return; await this.ghost(p); if (this.ghosts[p] && this.ghosts[p].k <= k) return; const y = typeof p === 'number' ? null : +p.slice(1), day = y === null ? {} : { y };
+    try { const u = who(e[1]).replace(/\./g, ','); await this.put(y === null ? `/b/${p}/s/${slug(e[1])}.json` : `/d/${y}/b/${slug(e[1])}.json`, { k, ...day, e }); const r = await this.put(y === null ? `/g/${p}.json` : `/d/${y}/g.json`, { k, n: e[1], u, ...day, d }); if (r.ok) this.ghosts[p] = { k, n: e[1], d }; } catch { /* the local copy stays */ }
+  }
+  // the table of one day; own is this browser's best of that day, sent first when the server lacks it
+  async day(d, own) {
+    if (!DB) return null; const get = async () => { const r = await this.req(`/d/${d}/b.json?orderBy=%22k%22&limitToFirst=${TOP}`); return r.ok ? Object.values(await r.json() || {}).map((x) => x?.e).filter(Array.isArray) : null; };
+    try { const L = await get(); if (!L || !own || who(own[1]) === ANON || L.some((e) => e[0] === own[0]) || this.daySent === own[0]) return L; const r = await this.put(`/d/${d}/b/${slug(own[1])}.json`, { k: -own[2], y: d, e: own }); if (r.ok || r.status === 401) this.daySent = own[0]; return r.ok ? await get() : L; } catch { return null; }
   }
   // sends what the server has not seen yet, then reads the best of every map
   async sync(force) {
