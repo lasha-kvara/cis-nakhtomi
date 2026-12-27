@@ -23,6 +23,9 @@ float air(vec2 p){return uWing>.5?1.-smoothstep(130.,400.,length(p)):1.-smoothst
 vec2 rotv(vec2 p){return vec2(p.x*.94-p.y*.34,p.y*.94+p.x*.34);}
 float cx(float z){return (1.-smoothstep(-1300.,-450.,z))*smoothstep(-5330.,-4600.,z)*(uV0.x*sin(z/uV0.y+uV1.x+.9*sin(z/(uV0.y*3.7)))+uV0.z*sin(z/uV0.w+uV1.y));}
 float flr(float s){float t=clamp(s,0.,5600.);return uV2.z+uV2.x*max(t-500.,0.)+uV2.y*smoothstep(430.,740.,t)+24.*sin(t/210.)*smoothstep(900.,1500.,t);}
+// the Dolomites: scree gully, forest apron, meadow
+float gflr(float s){float t=clamp(s,0.,5600.);return uV2.z+.04*clamp(t-200.,0.,550.)+uV2.y*smoothstep(430.,790.,t)+.28*clamp(t-750.,0.,2000.)+uV2.x*max(t-2750.,0.)+9.*sin(t/170.)*smoothstep(900.,1500.,t);}
+float roadZ(float x){return 345.+55.*sin(x/280.)+90.*sin(x/900.+1.);}
 float exitR(vec2 p){return length(vec2(p.x-cx(p.y),-p.y-5385.));}
 `;
 // one function per kind of relief; only the one in use is compiled
@@ -124,6 +127,24 @@ float valley(vec2 p){
  float q=exitR(p),cl=smoothstep(5255.,5330.,s+(fbm(p/70.,3)-.5)*22.);
  float top=flr(5300.)+700.+min(.55*max(s-5490.,0.),520.)+(ridged(p/900.,5)-.25)*330.*smoothstep(90.,460.,q);
  return mix(h,max(h,top),cl);}
+// one straight, steep gully through a pale wall, a free-standing tower at its mouth, forest and a village green below
+float gully(vec2 p){
+ float s=-p.y,x=p.x-cx(p.y),sd=sign(x),d=abs(x),F=gflr(s);
+ float rib=ridged(vec2(s/270.+sd*7.3,sd*3.),3);
+ float hw=max(uV1.z*(1.+.25*sin(s/310.+sd*1.3))*(1.25-.7*rib),38.)+70.*smoothstep(3000.,2650.,s);
+ float e=d-hw+(fbm(p/130.,4)-.5)*85.*smoothstep(25.,90.,d);
+ float H=uV2.w*(.7+.6*fbm(p/700.+5.,3)),t=sat(e/uV1.w),o=max(e-uV1.w,0.);
+ float wall=F+mix(smoothstep(0.,1.,t),steps(sat(t+(fbm(p/45.,3)-.5)*.22*smoothstep(0.,.15,t)),5.),.72)*H+13.*pow(min(d/hw,1.),2.)+(1.-exp(-o/600.))*uV3.w*(.3+1.5*pow(ridged(p/1500.+2.,6),1.25));
+ float A=F+50.*(fbm(p/420.+2.,4)-.5)*smoothstep(500.,1000.,s)*smoothstep(20.,150.,d)+.015*d*smoothstep(400.,1200.,s);
+ float h=mix(A,wall,smoothstep(0.,150.,s-2640.-.05*d+(fbm(p/260.+9.,4)-.5)*460.*smoothstep(60.,300.,d)));
+ h+=(ridged(p/64.+3.,4)-.4)*26.*smoothstep(.12,.5,t)*smoothstep(2600.,2800.,s);
+ for(int i=0;i<4;i++){vec4 T=i==0?vec4(98.,2545.,33.,225.):i==1?vec4(-190.,2500.,24.,120.):i==2?vec4(250.,2480.,28.,150.):vec4(-330.,2560.,34.,190.);
+  vec2 c=vec2(cx(-T.y)+T.x,-T.y);float dd=length((p-c)*vec2(1.,.8))/T.z+(fbm(p/28.,3)-.5)*.5;h+=38.*smoothstep(3.4,.9,dd);h=max(h,mix(h,gflr(T.y)+T.w*(.62+.38*smoothstep(.72,.6,dd))+22.*fbm(p/13.,3),smoothstep(1.25,.95,dd)));}
+ float b=-s+520.*(fbm(p/1300.+3.,4)-.5);h=max(h,F+smoothstep(650.,2500.,b)*(430.+620.*fbm(p/2300.+8.,4)));
+ h=max(h,F+smoothstep(5500.,13000.,-s+.25*d+3000.*(fbm(p/4000.+1.,3)-.5))*(250.+uV3.w*3.6*pow(ridged(p/5600.+7.,6),1.3)));
+ float cl=smoothstep(5255.,5330.,s+(fbm(p/70.,3)-.5)*22.);
+ float top=gflr(5300.)+330.+min(.55*max(s-5490.,0.),420.)+smoothstep(75.,200.,d+(fbm(p/90.,3)-.5)*60.)*(230.+160.*ridged(p/420.,4));
+ return mix(h,max(h,top),cl);}
 float airH(){return uWing>.5?uV2.z:uMap<.5?58.:uMap<1.5?13.:uMap<2.5?445.:uMap<3.5?11.:uMap<4.5?17.:62.;}
 `;
 
@@ -175,12 +196,17 @@ export class Terrain {
        f=smoothstep(.46,.53,nz*.55+nb*.45+smoothstep(70.,320.,h)*.17-smoothstep(1450.,2150.,h+uSnowL+300.*(nz-.5))*.6-n.z*.06)*smoothstep(.55,.3,sl)*smoothstep(3.,8.,h);
        f*=1.-fd*smoothstep(.4,.5,nb+.1);
        tn=fd*smoothstep(.56,.66,fbm(p/2600.+21.,3)+.55*smoothstep(1500.,500.,length(p-vec2(-1900.,900.))));f*=1.-tn;
+       if(uMap>9.5){float s=-p.y,x=abs(p.x-cx(p.y)-(85.*sin(s/290.)+28.*sin(s/97.))*smoothstep(2500.,2100.,s)),mz=smoothstep(2560.,2720.,s);
+        fd=(1.-smoothstep(0.,16.,x+(fbm(p/38.,3)-.5)*34.-mix(15.,120.,smoothstep(1900.,2620.,s))))*smoothstep(1150.,1350.,s);fd=max(fd*(1.-mz),mz*smoothstep(.36,.2,sl));
+        float md=smoothstep(760.,620.,abs(s+90.)+(fbm(p/210.,3)-.5)*220.);f=smoothstep(.33,.41,nz*.55+nb*.45+.04)*smoothstep(.42,.27,sl)*(1.-smoothstep(2500.,3300.,s)*.9);
+        f=mix(f,smoothstep(.69,.74,fbm(p/75.,3))*.9,md)*(1.-smoothstep(.15,.5,fd));
+        tn=max(smoothstep(250.,170.,length((p-vec2(440.,345.))*vec2(.7,1.))),smoothstep(230.,150.,length((p-vec2(-560.,300.))*vec2(.7,1.))));f*=1.-tn;}
       }else if(uBiome<1.5){
        f=smoothstep(3.,9.,h)*smoothstep(.62,.4,sl)*smoothstep(.36,.48,nz+smoothstep(10.,60.,h)*.12);
        tn=smoothstep(3.,8.,h)*smoothstep(.05,.02,sl)*smoothstep(900.,500.,length(p-vec2(-750.,1500.)))*(1.-uWing);f*=1.-tn;fd=0.;
       }else if(uBiome>2.5){float o=length((p-vec2(1500.,-1150.))/vec2(330.,210.));f=smoothstep(3.1,1.2,o+(nz-.5)*2.)*smoothstep(.4,1.5,h)*.95;tn=0.;
       }else{f=smoothstep(.5,.62,nz)*smoothstep(.06,.02,sl)*.6;tn=(1.-uWing)*smoothstep(700.,400.,length(p-vec2(-1300.,900.)))*smoothstep(.05,.02,sl);f*=1.-tn;}
-      float rk=max(fd,tn);rd=rk>.35?abs(D.z):60.;
+      float rk=uMap>9.5?tn:max(fd,tn);rd=rk>.35?abs(D.z):60.;if(uMap>9.5&&abs(p.x)<3200.)rd=min(rd,abs(p.y-roadZ(p.x))*.97);
       f*=(1.-A);fd*=1.-A;tn*=1.-A;f*=smoothstep(7.,14.,rd);if(A>.4)rd=60.;
       o=vec4(f,fd,tn,sat(rd/60.));}`, { ...U, tH: S.tH, tNm: S.tNm });
     this.pSh = new Pass(`${COMMON}${TERR}uniform float uL,uE;uniform vec3 uKeyDir;out vec4 o;
@@ -220,7 +246,7 @@ export class Terrain {
   generate(biome) { // index in PLACES
     if (biome === this.biome) return; this.biome = biome; const D = PLACES[biome], w = D.w; S.uBiome.value = D.st; S.uMap.value = biome; S.uSnowL.value = D.sn; S.uWing.value = w ? 1 : 0;
     if (w) { S.uV0.value.set(w.a, w.la, w.b, w.lb); S.uV1.value.set(w.pa, w.pb, w.hw, w.steep); S.uV2.value.set(w.slope, w.lip, w.lz, w.H); S.uV3.value.set(w.pil, w.step, w.sea, w.mt); }
-    const U = this.U, pB = this.base(w ? 'valley' : ['alps', 'isles', 'canyon', 'desert', 'arctic', 'volcano'][biome]);
+    const U = this.U, pB = this.base(w ? w.dol ? 'gully' : 'valley' : ['alps', 'isles', 'canyon', 'desert', 'arctic', 'volcano'][biome]);
     for (let l = 0; l < 3; l++) {
       U.uL.value = l; U.uE.value = LE[l];
       pB.render(this.r, this.tmp); this.pE.render(this.r, this.H, l); this.pN.render(this.r, this.Nm, l); this.pS.render(this.r, this.Sp, l);
@@ -297,7 +323,7 @@ export class Terrain {
 
 const FRAG = /* glsl */`
 in vec3 vW;out vec4 oCol;
-uniform sampler2DArray tMat;uniform float uWing,uSnowL,uNight,uWet,uSnow,uBiome,uGround,uAgl;uniform vec3 uWind;
+uniform sampler2DArray tMat;uniform float uMap,uWing,uSnowL,uNight,uWet,uSnow,uBiome,uGround,uAgl;uniform vec3 uWind;
 ${COMMON}${NOISE2}${SKYLOOK}${LIGHT}${CLOUD}${SHADOW}${TERR}${DIST}
 vec2 P,DX,DY;
 vec4 mt(float l,float s){return textureGrad(tMat,vec3(P/s,l),DX/s,DY/s);}
@@ -360,7 +386,7 @@ void main(){
  vec3 toC=cameraPosition-vW;float dist=length(toC);vec3 V=toC/dist;
  vec4 nx=lvG(tNm,P,DX,DY),sp=lvG(tSp,P,DX,DY);float h=hAt(P);
  vec3 N=normalize(vec3(nx.x,sqrt(max(.02,1.-dot(nx.xy,nx.xy))),nx.y));float ao=nx.w,cv=nx.z;
- float shT=terSh(P);
+ float shT=terSh(P);float scr=0.;if(uMap>9.5){scr=sp.g;sp.g=0.;}
  vec4 g1=mt(0.,5.7),g2=mix(mt(0.,61.),mtu(0.,(P*mat2(.6,.8,-.8,.6))/143.,DX/143.,DY/143.),.5),g3=mt(0.,730.);float px=max(length(DX),length(DY));
  float wl=h+(g2.b-.5)*1.4*smoothstep(12.,0.,abs(h));
  if(wl<0.&&length(P)>mix(900.,250.,uWing)){oCol=vec4(shadeWater(min(wl,-.02),dist,V,shT),0.);return;}
@@ -384,8 +410,12 @@ void main(){
   gr=mix(gr,vec3(.17,.145,.07),smoothstep(1100.,2300.,h+uSnowL)*.75);gr*=.62+.75*g1.b;
   vec3 rc=mix(vec3(.13,.12,.11),vec3(.34,.315,.285),rk.b*1.25-.12);rc=mix(rc,vec3(.3,.235,.17),smoothstep(.55,.75,rk.a)*.45);
   rc*=.9+.16*sin(vW.y*.043+g2.a*5.+mac*23.)+.1*sin(vW.y*.21+g2.b*7.);rc=mix(rc,vec3(.27,.25,.225)*(.6+.8*g1.b),smoothstep(-.05,-.32,cv)*.6);gr=mix(gr,vec3(.045,.075,.02)*(.6+.8*g1.b),smoothstep(-.02,-.25,cv)*.55);gr=mix(gr,vec3(.19,.17,.085)*(.6+.7*g1.b),smoothstep(.05,.3,cv)*.45);
+  if(uMap>9.5){ // pale dolomite with ochre and rose stains
+   rc=mix(vec3(.075,.07,.066),vec3(.3,.28,.25),rk.b*1.25-.1);rc=mix(rc,vec3(.33,.235,.135),smoothstep(.56,.74,rk.a*.6+g2.a*.4)*.55);rc=mix(rc,vec3(.27,.205,.18),smoothstep(.5,.7,mt(0.,330.).a)*.4);
+   rc*=.88+.2*sin(vW.y*.12+g2.a*5.+mac*19.)*smoothstep(6.,.8,px)+.12*sin(vW.y*.43+g2.b*6.)*smoothstep(1.2,.2,px);rc*=1.-.3*smoothstep(.72,.95,fract(vW.y*.047+rk.b*.5+mac*2.))*smoothstep(.45,.6,g2.b*.5+mt(0.,37.).a*.5)*smoothstep(5.,1.,px);}
   rockM=smoothstep(.2,.36,sl+(rk.b-.5)*.18+(g2.b-.5)*.1+smoothstep(1700.,3000.,h+uSnowL)*.08);al=mix(gr,rc,rockM);
   rockM=max(rockM,smoothstep(20.,4.,h)*smoothstep(.0,.03,sl)*.0);
+  {float sk=smoothstep(.25,.6,scr+(g2.b-.5)*.3)*(1.-rockM);al=mix(al,mix(vec3(.29,.26,.22),vec3(.4,.37,.32),g2.a)*(.5+.75*g1.b)*(.85+.3*cn.b),sk);bk=mix(bk,1.1,sk);}
   al=mix(al,vec3(.2,.185,.15)*(.6+.8*g1.b),smoothstep(5.5,1.,h));
   float sn=smoothstep(1750.,2450.,h+uSnowL+(mac-.5)*800.+(g2.b-.5)*260.+cv*420.+N.z*-180.+(rk.b-.5)*70.);sn*=smoothstep(.6,.36,sl-(rk.b-.5)*.12-cv*.12);
   bk=mix(bk,1.5,rockM);bn=mix(bn,(rk.xy-.5)*2.,rockM);
@@ -433,7 +463,7 @@ void main(){
  if(rd<56.){float w=max(px*.8,.35);float rw=sp.b>.4?4.2:3.4;vec3 as=(uBiome>1.5?vec3(.3,.2,.13):vec3(.085,.085,.09))*(.75+.45*g1.b);al=mix(al,uBiome>1.5?vec3(.4,.26,.16):vec3(.2,.18,.13),aa(rd-rw-1.6,w)*.8);al=mix(al,as,aa(rd-rw,w));al=mix(al,vec3(.55),aa(rd-.12,max(px*.7,.07))*.7*step(px,2.));rough=mix(rough,.75,aa(rd-rw,w));}
  // --- forest canopy seen from the air ---
  {float k=uBiome>1.5?smoothstep(.55,.75,cn.b*.8+forest*.35-.05)*smoothstep(.02,.25,forest)*.85*(1.-uWing*rockM):smoothstep(.28,.5,forest+(cn.b-.55)*.55);vec3 fc=uBiome<.5?mix(vec3(.012,.026,.008),vec3(.052,.075,.02),cn.b*.75+cn.a*.35):uBiome<1.5?mix(vec3(.008,.024,.005),vec3(.045,.08,.016),cn.b*.7+cn.a*.4):vec3(.09,.1,.05);
-  if(uBiome<.5)fc=mix(fc,vec3(.1,.115,.028)*(.4+cn.b),smoothstep(.52,.7,mt(0.,1500.).a)*step(h,900.)*.8);fc*=.75+.5*cn2.b;fc*=.8+.45*g3.a;
+  if(uBiome<.5)fc=mix(fc,vec3(.1,.115,.028)*(.4+cn.b),smoothstep(.52,.7,mt(0.,1500.).a)*step(h,900.)*.8*step(uMap,9.5));if(uMap>9.5)fc*=vec3(.46,.6,.36);fc*=.75+.5*cn2.b;fc*=.8+.45*g3.a;
   vec3 flr=al*vec3(.55,.5,.4);float kk=k*mix(.75,1.,fNear);al=mix(al,mix(flr,fc,fNear),kk);bn=mix(bn,(cn.xy-.5)*2.6*mix(1.,.55,smoothstep(1.,9.,px)),kk*fNear);bk=mix(bk,.9,kk);ao*=mix(1.,mix(.35,1.1,cn.b),kk*fNear*.8);rough=mix(rough,.97,kk);}
  // --- airfield ---
  float Lr=length(P);

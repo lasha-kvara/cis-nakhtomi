@@ -7,10 +7,10 @@ const DAY = 864e5, OFF = 144e5, KEY = 'skydive-day'; // a day starts at midnight
 export const today = () => Math.floor((Date.now() + OFF) / DAY), left = () => DAY - (Date.now() + OFF) % DAY;
 export const dayDate = (d) => new Date(d * DAY); // read it with the UTC getters
 
-// every ten days each map comes up once, never twice in a row
-const deck = (b) => { const r = rng(b * 6151 + 11), a = PLACES.map((_, i) => i); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// in every round each map comes up once, never twice in a row; the eleventh map joins on day D1, earlier days keep the round of ten
+const D1 = 20820, deck = (b, n) => { const r = rng(b * 6151 + 11), a = Array.from({ length: n }, (_, i) => i); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export function conditions(d) {
-  const n = PLACES.length, b = Math.floor(d / n), D = deck(b); if (D[0] === deck(b - 1)[n - 1]) [D[0], D[1]] = [D[1], D[0]]; const place = D[d % n], wing = isWing(place), r = rng(d * 7919 + 3), of = (a) => a[Math.floor(r() * a.length)];
+  const old = d < D1, n = old ? 10 : PLACES.length, k = old ? d : d - D1, b = Math.floor(k / n) + (old ? 0 : 1e4), D = deck(b, n), L = b === 1e4 ? deck(D1 / 10 - 1, 10) : deck(b - 1, n); if (D[0] === L.at(-1)) [D[0], D[1]] = [D[1], D[0]]; const place = D[k % n], wing = isWing(place), r = rng(d * 7919 + 3), of = (a) => a[Math.floor(r() * a.length)];
   // no fog and no thunderstorm: the target has to be visible and reachable against the wind
   const weather = of(['clear', 'clear', 'cumulus', 'cumulus', 'cumulus', 'overcast', 'windy', 'rain', ...(PLACES[place].st === 0 ? ['snow'] : [])]), time = of([6.4, 9.5, 12.5, 15.5, 17.6, ...(weather === 'clear' && !wing ? [23] : [])]);
   return { place, weather, time, alt: 3000 + 500 * Math.floor(r() * 7), wind: Math.min(7, WEATHER[weather].wind), start: r() < .6 ? 'cliff' : 'heli' };

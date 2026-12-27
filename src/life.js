@@ -94,7 +94,7 @@ class Slide {
   spawn(x, y, z, vx, vy, vz, r0, r1, life, al = .9, fall = 0) { const i = this.i = ((this.i || 0) + 1) % NP, q = this.L[i]; q.p.set(x, y, z); q.v.set(vx, vy, vz); q.a = 0; q.l = life; q.r0 = r0; q.r1 = r1; q.al = al; q.fall = fall; q.sd = Math.random(); }
   // breaks loose on a side wall a little ahead of the player
   start(w, s, ter, red) {
-    this.w = w; this.ter = ter; this.st = 1; this.t = 0; this.sF = s - 310; this.vF = 45; this.acc = 0; this.nx = 1; this.cur = null; this.col.value.set(red ? 0xc08a66 : 0xe6edf7); const m = midX(w, -this.sF), R = w.hw * 2; this.side = ter.surface(m + R, -this.sF) > ter.surface(m - R, -this.sF) ? 1 : -1; this.mesh.visible = true;
+    this.w = w; this.ter = ter; this.st = 1; this.t = 0; this.sF = s - 310; this.vF = 45; this.acc = 0; this.nx = 1; this.cur = null; this.col.value.set([0xe6edf7, 0xc08a66, 0xcfc4b4][red]); const m = midX(w, -this.sF), R = w.hw * 2; this.side = ter.surface(m + R, -this.sF) > ter.surface(m - R, -this.sF) ? 1 : -1; this.mesh.visible = true;
   }
   rim(s, side) { const m = midX(this.w, -s), fl = this.ter.surface(m, -s); let x = m, h = fl; for (let k = this.w.hw * .5; k < this.w.hw * 2.6; k += 12) { const X = m + side * k, H = this.ter.surface(X, -s); if (H > h) { h = H; x = X; } if (H > fl + 210) break; } return [x, h, m, fl]; }
   update(dt, J, cam) {
@@ -145,7 +145,7 @@ export class Life {
     const E = this.eagle, A = this.slide; if (!fly || J.mode === 'deploy') E.leave();
     if (fly && c.eagle && !this.done.eagle && !A.st && (J.mode === 'wing' ? J.t > 5.5 && -me.z > 2600 : J.mode === 'canopy' && J.canT > 7 && J.agl > 260)) { this.done.eagle = 1; const l = new V(Math.cos(J.heading), 0, -Math.sin(J.heading)), h = (s) => c.ter.surface(me.x + l.x * s * 14, me.z + l.z * s * 14); E.come(Math.abs(h(1) - h(-1)) < 8 ? (Math.floor(me.x) % 2 ? 1 : -1) : h(1) < h(-1) ? 1 : -1); ev.push({ k: 'cry' }); }
     if (fly && J.mode === 'canopy' && J.agl < 60) E.leave(); const e = E.update(dt, t, J, c.asp, c.ter); if (e) ev.push({ k: 'eagle-' + e });
-    if (fly && J.mode === 'wing' && c.slide && !this.done.slide && -me.z < 3950 && -me.z > 2800) { this.done.slide = 1; A.start(c.w, -me.z, c.ter, c.slide === 2); E.leave(); ev.push({ k: 'break' }); }
+    if (fly && J.mode === 'wing' && c.slide && !this.done.slide && -me.z < 3950 && -me.z > 2800) { this.done.slide = 1; A.start(c.w, -me.z, c.ter, c.slide - 1); E.leave(); ev.push({ k: 'break' }); }
     if (A.st) { const was = A.st, q = A.update(dt, J, c.cam); if (was === 2 && fly && J.mode === 'wing' && A.st === 2) { const H = me.y - c.ter.surface(midX(c.w, me.z), me.z); if (A.gap < 230 && H < 150) { const b = this.run; this.run = Math.min(400, b + 24 * dt); if (Math.floor(this.run / 100) > Math.floor(b / 100)) ev.push({ k: 'ahead', x: 100 }); } } if (q === 'hit' && fly && J.mode === 'wing') { this.eng = 1; ev.push({ k: 'hit' }); } else if (q === 'end' && fly && this.run > 60) ev.push({ k: 'escaped', x: 200 }); else if (q) ev.push({ k: 'over' }); }
     this.eng = Math.max(0, this.eng - dt / 2.6); return ev;
   }

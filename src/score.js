@@ -82,7 +82,7 @@ export class Score {
 export const who = (n) => n.normalize('NFKC').toLocaleLowerCase('ka').replace(/\s+/g, ' ').trim(); // two spellings of one name are one player
 const KEY = 'skydive-board', okS = (x, n) => typeof x === 'string' && x.length <= n, okN = (x, a, b) => typeof x === 'number' && isFinite(x) && x >= a && x <= b;
 // [id, name, score, place, weather, altitude, seconds, metres, hoops, players, date]
-export const valid = (e) => Array.isArray(e) && e.length === 11 && okS(e[0], 14) && /^[a-z0-9]+$/.test(e[0]) && okS(e[1], 16) && okN(e[2], 0, 30000) && okN(e[3], 0, 9) && okS(e[4], 10) && okN(e[5], 0, 10000) && okN(e[6], 0, 9999) && okN(e[7], 0, 1e6) && okN(e[8], 0, 60) && okN(e[9], 1, 5) && okN(e[10], 0, 1e14);
+export const valid = (e) => Array.isArray(e) && e.length === 11 && okS(e[0], 14) && /^[a-z0-9]+$/.test(e[0]) && okS(e[1], 16) && okN(e[2], 0, 30000) && okN(e[3], 0, 10) && okS(e[4], 10) && okN(e[5], 0, 10000) && okN(e[6], 0, 9999) && okN(e[7], 0, 1e6) && okN(e[8], 0, 60) && okN(e[9], 1, 5) && okN(e[10], 0, 1e14);
 export class Board {
   constructor(clean) { this.clean = clean; this.l = []; try { this.l = (JSON.parse(localStorage.getItem(KEY)) || []).filter(valid); } catch { /* private mode */ } }
   save() { try { localStorage.setItem(KEY, JSON.stringify(this.l)); } catch { /* ignore */ } }

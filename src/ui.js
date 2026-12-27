@@ -3,8 +3,8 @@ import { LIC, LOCK } from './career.js';
 import { PLACE, clock, mark } from './race.js';
 import { today, left, dayDate } from './daily.js';
 import { isWing, WEATHER, PLACES, TIMES, SW, PATS, SKINS, MODES, GFXUI } from './data.js';
-import m0 from './maps/0.jpg'; import m1 from './maps/1.jpg'; import m2 from './maps/2.jpg'; import m3 from './maps/3.jpg'; import m4 from './maps/4.jpg'; import m5 from './maps/5.jpg'; import m6 from './maps/6.jpg'; import m7 from './maps/7.jpg'; import m8 from './maps/8.jpg'; import m9 from './maps/9.jpg';
-const MAPS = [m0, m1, m2, m3, m4, m5, m6, m7, m8, m9], num = (x) => x.toLocaleString('de-DE').replace('.', '\u00a0');
+import m0 from './maps/0.jpg'; import m1 from './maps/1.jpg'; import m2 from './maps/2.jpg'; import m3 from './maps/3.jpg'; import m4 from './maps/4.jpg'; import m5 from './maps/5.jpg'; import m6 from './maps/6.jpg'; import m7 from './maps/7.jpg'; import m8 from './maps/8.jpg'; import m9 from './maps/9.jpg'; import m10 from './maps/10.jpg';
+const MAPS = [m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10], num = (x) => x.toLocaleString('de-DE').replace('.', '\u00a0');
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const cl = '<path d="M7 17h10.5a3.5 3.5 0 0 0 .4-7 5.5 5.5 0 0 0-10.6-1.3A4.2 4.2 0 0 0 7 17z"/>', IC = {
   clear: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',

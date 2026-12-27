@@ -21,6 +21,7 @@ export const PLACES = [
   { n: 'ქვის სვეტები', d: 'ნისლიანი ტროპიკული ტყე და ასობით კლდის სვეტი', st: 1, sn: 0, top: 4000, w: { a: 170, la: 250, pa: 2.2, b: 180, lb: 1100, pb: .2, hw: 270, steep: 150, slope: .36, lip: 170, lz: 330, H: 560, pil: 1, step: 0, sea: 0, mt: 420 } },
   { n: 'წითელი ხეობა', d: 'ყველაზე ვიწრო და დაკლაკნილი, ყველაზე რთული', st: 2, sn: 0, top: 4300, w: { a: 230, la: 195, pa: 1.1, b: 130, lb: 830, pb: 3.4, hw: 82, steep: 170, slope: .36, lip: 190, lz: 820, H: 470, pil: 0, step: 1, sea: 0, mt: 260 } },
   { n: 'ფიორდი', d: 'კლდიდან პირდაპირ ზღვის პირას', st: 0, sn: 850, top: 4400, w: { a: 230, la: 285, pa: 3.1, b: 190, lb: 1250, pb: .9, hw: 175, steep: 210, slope: .36, lip: 200, lz: 11, H: 640, pil: 0, step: 0, sea: 1, mt: 800 } },
+  { n: 'დოლომიტები', d: 'სწორი და ციცაბო კულუარი, კლდის კოშკი და ტყე სოფლამდე', st: 0, sn: -900, top: 4700, w: { a: 48, la: 330, pa: .5, b: 75, lb: 900, pb: 1.2, hw: 56, steep: 92, slope: .5, lip: 175, lz: 640, H: 330, pil: 0, step: 0, sea: 0, mt: 620, dol: 1 } },
 ];
 export const EXIT_S = 5300; // where the exit cliff stands along the valley
 const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
