@@ -10,7 +10,7 @@ import { P2P, MAXP, codeFromUrl, newCode } from './p2p.js';
 import { WEATHER, PLACES, isWing } from './data.js';
 import { clamp, damp } from './lib.js';
 
-const V = THREE.Vector3, UP = new V(0, 1, 0), ENV = ['place', 'weather', 'time', 'alt', 'wind', 'start'], GEAR = ['suit', 'suit2', 'trim', 'helmet', 'c1', 'c2', 'c3'];
+const V = THREE.Vector3, UP = new V(0, 1, 0), ENV = ['place', 'weather', 'time', 'alt', 'wind', 'start', 'race'], GEAR = ['suit', 'suit2', 'trim', 'helmet', 'c1', 'c2', 'c3'];
 const r2 = (x) => Math.round(x * 100) / 100, r4 = (x) => Math.round(x * 1e4) / 1e4, dir = (h) => new V(Math.sin(h), 0, Math.cos(h)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 // everything below comes from other people's pages, so nothing is trusted
 const num = (x, lo, hi, d = 0) => (typeof x === 'number' && isFinite(x) ? clamp(x, lo, hi) : d), arr = (a, n, lim) => (Array.isArray(a) && a.length === n && a.every((x) => typeof x === 'number' && isFinite(x) && Math.abs(x) <= lim) ? a : null);
@@ -31,7 +31,7 @@ class Mate {
     // clock offset from the fastest packet, one-way delay from the echoed stamp
     const off = now - t; this.off = this.off === null ? off : Math.min(this.off + .15, off);
     const e = s.e && typeof s.e === 'object' && Object.hasOwn(s.e, me) ? arr(s.e[me], 2, 1e12) : null; if (e && e[0] > 0) { const r = now - e[0] - e[1]; if (r >= 0 && r < 3000) this.rtt = this.rtt === null ? r : r < this.rtt ? r : this.rtt + (r - this.rtt) * .04; }
-    this.st = { t, at: now, ph: ['menu', 'plane', 'fly', 'land', 'done'].includes(s.ph) ? s.ph : 'menu', p: new V(...p), v: new V(...v), q: new THREE.Quaternion(...q).normalize(), b, c, cp: cp && new V(...cp), cq: cq && new THREE.Quaternion(...cq).normalize(), rt: num(s.rt, 0, 600), fl: num(s.fl, 0, 2), sc: num(s.sc, -1, 1e6, -1), a: num(s.a, 0, 1e6), w: !!s.w, hd, h: num(s.h, -1e4, 1e4), fm: !!s.fm, inp: arr(s.in, 2, 1) || [0, 0] };
+    this.st = { t, at: now, ph: ['menu', 'plane', 'fly', 'land', 'done'].includes(s.ph) ? s.ph : 'menu', p: new V(...p), v: new V(...v), q: new THREE.Quaternion(...q).normalize(), b, c, cp: cp && new V(...cp), cq: cq && new THREE.Quaternion(...cq).normalize(), rt: num(s.rt, 0, 600), fl: num(s.fl, 0, 2), sc: num(s.sc, -1, 1e6, -1), a: num(s.a, 0, 1e6), w: !!s.w, hd, h: num(s.h, -1e4, 1e4), fm: !!s.fm, inp: arr(s.in, 2, 1) || [0, 0], rc: arr(s.rc, 4, 1e9) };
     if (this.st.sc !== this.sc) { this.sc = this.st.sc; this.co.h.changed(); }
   }
   build() { MATID.v = 3 + this.slot; this.hero = new Character(); this.can = new Canopy(); MATID.v = 0; this.group = [this.hero.group, this.can.group]; this.hide(); this.paint(); }
@@ -99,7 +99,7 @@ export class Coop {
   readInfo(m, i) {
     const g = Array.isArray(i.g) ? i.g : []; m.info = { name: cleanName(i.n) || 'მოთამაშე ' + (m.order + 1), g: GEAR.map((_, k) => (/^#[0-9a-f]{6}$/i.test(g[k]) ? g[k] : '#f06a1a')), pat: num(i.pat, 0, 3) | 0 }; m.paint();
     const rev = num(i.rev, 0, 1e9) | 0, e = i.env || {}; if (rev > this.rev || (rev === this.rev && m.order === 0)) {
-      const env = { place: clamp(num(e.place, 0, PLACES.length - 1) | 0, 0, PLACES.length - 1), weather: typeof e.weather === 'string' && Object.hasOwn(WEATHER, e.weather) ? e.weather : 'cumulus', time: num(e.time, 0, 24, 14), alt: num(e.alt, 1000, 9000, 4000), wind: num(e.wind, 0, 14, 4), start: e.start === 'heli' ? 'heli' : 'cliff' };
+      const env = { place: clamp(num(e.place, 0, PLACES.length - 1) | 0, 0, PLACES.length - 1), weather: typeof e.weather === 'string' && Object.hasOwn(WEATHER, e.weather) ? e.weather : 'cumulus', time: num(e.time, 0, 24, 14), alt: num(e.alt, 1000, 9000, 4000), wind: num(e.wind, 0, 14, 4), start: e.start === 'heli' ? 'heli' : 'cliff', race: e.race === 1 ? 1 : 0 }; if (!isWing(env.place)) env.race = 0;
       this.rev = rev; const s = this.h.set; if (ENV.some((k) => s[k] !== env[k])) { this.h.applyEnv(env); this.pushInfo(); }
     }
     const run = num(i.run, 0, 1e9) | 0, fresh = m.runSeen !== null && run > m.runSeen; m.runSeen = run; if (run > this.run) { this.run = run; this.jumpAt = 0; this.pushInfo(); if (fresh) this.h.start(); }
@@ -114,6 +114,9 @@ export class Coop {
   clock(rt) { const m = this.aboard()[0]; if (!m || m.order > this.order) return 0; const e = m.st.rt + m.age() - rt; return Math.abs(e) < 4 ? e : 0; }
   // one press starts a short count for the whole plane; returns false when alone, so the caller just jumps
   requestJump(rt) { if (!this.aboard().length) return false; if (!this.jumpAt) { this.jumpAt = rt + 3; this.pushInfo(); } return true; }
+  // friends who have not reached the start yet, and friends still on their way down
+  get missing() { return this.list.some((m) => m.fresh && ['menu', 'done'].includes(m.st.ph)); }
+  get flying() { return this.list.some((m) => m.fresh && ['fly', 'land'].includes(m.st.ph)); }
   // players flying their wingsuits near this one
   wingmen(pos, r) { return this.list.filter((m) => m.live && m.fresh && m.st.ph === 'fly' && !m.st.c && m.hero.group.position.distanceTo(pos) < r).length; }
   exit() { // called at the moment of the exit
@@ -146,7 +149,7 @@ export class Coop {
   crew() { const L = this.members(); return { n: L.length, lead: L.length > 1 && !L[0].m, inp: L.filter((x) => x.m).map((x) => x.m.st.inp) }; }
   update(dt, t, L) { // L: {phase, plane, door, cam, hero}
     this.acc += dt; if (this.sess && this.acc > .045) {
-      this.acc = 0; const s = this.h.state(), o = { t: Math.round(performance.now() * 10) / 10, ph: s.ph, p: s.p.toArray().map(r2), v: s.v.toArray().map(r2), q: s.q.toArray().map(r4), b: s.b.map(r2), rt: r2(s.rt), fl: r2(s.fl), sc: s.sc, a: s.a, w: s.w ? 1 : 0, hd: this.hold, h: r4(wrap(s.h)), fm: s.fm ? 1 : 0, in: s.in };
+      this.acc = 0; const s = this.h.state(), o = { t: Math.round(performance.now() * 10) / 10, ph: s.ph, p: s.p.toArray().map(r2), v: s.v.toArray().map(r2), q: s.q.toArray().map(r4), b: s.b.map(r2), rt: r2(s.rt), fl: r2(s.fl), sc: s.sc, a: s.a, w: s.w ? 1 : 0, hd: this.hold, h: r4(wrap(s.h)), fm: s.fm ? 1 : 0, in: s.in }; if (s.rc) o.rc = s.rc;
       if (s.c) { o.c = s.c.map(r2); if (s.cp) { o.cp = s.cp.toArray().map(r2); o.cq = s.cq.toArray().map(r4); } } o.e = {}; for (const m of this.list) if (m.st) o.e[m.id] = [m.st.t, Math.round((performance.now() - m.st.at) * 10) / 10];
       this.sess.presence({ s: o }).catch(() => {});
     }
