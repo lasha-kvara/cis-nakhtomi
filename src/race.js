@@ -1,9 +1,10 @@
 // A race down the valley: everybody leaves together and flies the same hoops, the last one is the finish.
 // Each player times only their own flight. Gaps compare the moments two players were at the same place,
 // so the delay of the connection does not change them.
+import { _, dot } from './i18n.js';
 export const PEN = 2; // seconds for a missed hoop
 export const PLACE = ['პირველი', 'მეორე', 'მესამე', 'მეოთხე', 'მეხუთე'];
-export const clock = (s, n = 1) => { const k = 10 ** n, v = Math.round(s * k); return Math.floor(v / k / 60) + ':' + String(((v % (60 * k)) / k).toFixed(n)).padStart(3 + n, '0').replace('.', ','); };
+export const clock = (s, n = 1) => { const k = 10 ** n, v = Math.round(s * k); return Math.floor(v / k / 60) + ':' + String(((v % (60 * k)) / k).toFixed(n)).padStart(3 + n, '0').replace('.', dot()); };
 
 const racer = (n, c) => ({ n, c, tr: [], z: -1e9, T: 0, pen: 0, fin: 0, seen: -1, at: performance.now(), pl: 0 });
 export class Race {
@@ -33,4 +34,4 @@ export class Race {
   get settled() { return [...this.L.values()].every((x) => x.fin || x.out); }
 }
 // what the table shows next to a name
-export const mark = (x, i, L, n = 1) => (x.out ? 'ვერ მივიდა' : x.fin > 0 ? clock(x.fin + x.pen, n) : i ? '+' + Math.max(0, x.d - L[0].d).toFixed(1).replace('.', ',') : 'ლიდერი');
+export const mark = (x, i, L, n = 1) => (x.out ? _('ვერ მივიდა') : x.fin > 0 ? clock(x.fin + x.pen, n) : i ? '+' + Math.max(0, x.d - L[0].d).toFixed(1).replace('.', dot()) : _('ლიდერი'));

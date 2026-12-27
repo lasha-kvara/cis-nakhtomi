@@ -1,5 +1,6 @@
 // The record table shared by everybody: a Firebase Realtime Database spoken to over plain REST.
 // What may be written is decided by database.rules.json; nothing here is trusted by the server.
+import { _ } from './i18n.js';
 import { who } from './score.js';
 import { decode, MAXD } from './ghost.js';
 const DB = 'https://cis-nakhtomi-default-rtdb.europe-west1.firebasedatabase.app', SEC = 'skydive-key', SENT = 'skydive-sent', TOP = 25;
@@ -17,7 +18,7 @@ export class Online {
   // a name belongs to the browser that took it first; without a connection every name is fine
   async claim(name) { if (!DB) return true; try { const r = await this.put(`/n/${slug(name)}.json`, this.key); return r.status !== 401 && r.status !== 403; } catch { return true; } }
   // the recorded best flight of a map (0-9) or of a day ('d20814'): {k, n, d}
-  async ghost(p) { if (!DB) return; try { const r = await this.req(typeof p === 'number' ? `/g/${p}.json` : `/d/${p.slice(1)}/g.json`), g = r.ok && await r.json(); if (g && typeof g.k === 'number' && g.k < 0 && g.k >= -30000 && decode(g.d)) this.ghosts[p] = { k: g.k, n: this.book.clean(g.n) || 'მოთამაშე', d: g.d }; } catch { /* offline */ } }
+  async ghost(p) { if (!DB) return; try { const r = await this.req(typeof p === 'number' ? `/g/${p}.json` : `/d/${p.slice(1)}/g.json`), g = r.ok && await r.json(); if (g && typeof g.k === 'number' && g.k < 0 && g.k >= -30000 && decode(g.d)) this.ghosts[p] = { k: g.k, n: this.book.clean(g.n) || _('მოთამაშე'), d: g.d }; } catch { /* offline */ } }
   async sendGhost(e, d, p = e[3]) {
     const k = -e[2]; if (!DB || d.length > MAXD || who(e[1]) === ANON) return; await this.ghost(p); if (this.ghosts[p] && this.ghosts[p].k <= k) return; const y = typeof p === 'number' ? null : +p.slice(1), day = y === null ? {} : { y };
     try { const u = who(e[1]).replace(/\./g, ','); await this.put(y === null ? `/b/${p}/s/${slug(e[1])}.json` : `/d/${y}/b/${slug(e[1])}.json`, { k, ...day, e }); const r = await this.put(y === null ? `/g/${p}.json` : `/d/${y}/g.json`, { k, n: e[1], u, ...day, d }); if (r.ok) this.ghosts[p] = { k, n: e[1], d }; } catch { /* the local copy stays */ }

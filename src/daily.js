@@ -1,4 +1,5 @@
 // The challenge of the day: one map, weather, hour and set of hoops for everybody, worked out from the date alone.
+import { _ } from './i18n.js';
 import { PLACES, WEATHER, isWing } from './data.js';
 import { rng } from './lib.js';
 import { valid, who } from './score.js';
@@ -24,6 +25,6 @@ export class DayBoard {
   mine() { return this.own?.d === this.d && this.fits(this.own.e) ? this.own.e : null; }
   open(d) { if (this.d !== d) { this.d = d; this.L = []; } }
   add(d, e) { this.open(d); const o = this.mine(); if (o && o[2] >= e[2]) return; this.own = { d, e }; try { localStorage.setItem(KEY, JSON.stringify(this.own)); } catch { /* private mode */ } }
-  async load(d) { this.open(d); const o = this.mine(); const L = await this.net.day(d, o); if (L && this.d === d) this.L = L.filter((e) => this.fits(e)).map((e) => { const c = [...e]; c[1] = this.clean(c[1]) || 'მოთამაშე'; return c; }); }
+  async load(d) { this.open(d); const o = this.mine(); const L = await this.net.day(d, o); if (L && this.d === d) this.L = L.filter((e) => this.fits(e)).map((e) => { const c = [...e]; c[1] = this.clean(c[1]) || _('მოთამაშე'); return c; }); }
   rank() { const o = this.mine(), seen = new Set(); return [...this.L, ...(o ? [o] : [])].sort((a, b) => b[2] - a[2] || a[10] - b[10]).filter((e) => { const n = who(e[1]); return !seen.has(n) && seen.add(n); }); }
 }

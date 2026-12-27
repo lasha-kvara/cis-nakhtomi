@@ -1,6 +1,7 @@
 // Shared jumps for up to five players. Every player simulates only themselves and shares absolute state;
 // the others are drawn from that state, extrapolated by the measured latency. Players who hold hands form
 // a ring: one of them flies it, the rest keep their slot, and arm IK closes the last centimetres.
+import { _ } from './i18n.js';
 import { nearD } from './shared.js';
 import * as THREE from 'three';
 import { MATID } from './mat.js';
@@ -97,7 +98,7 @@ export class Coop {
     if (this.mates.size) { if (this.cnt !== this.mates.size) { this.cnt = this.mates.size; this.h.changed(); } this.setS('paired'); } else { this.cnt = 0; if (!(this.p2p && ['full', 'error'].includes(this.status))) this.setS('waiting'); }
   }
   readInfo(m, i) {
-    const g = Array.isArray(i.g) ? i.g : []; m.info = { name: cleanName(i.n) || 'მოთამაშე ' + (m.order + 1), g: GEAR.map((_, k) => (/^#[0-9a-f]{6}$/i.test(g[k]) ? g[k] : '#f06a1a')), pat: num(i.pat, 0, 5) | 0, sk: num(i.sk, 0, 2) | 0 }; m.paint();
+    const g = Array.isArray(i.g) ? i.g : []; m.info = { name: cleanName(i.n) || _('მოთამაშე ') + (m.order + 1), g: GEAR.map((_, k) => (/^#[0-9a-f]{6}$/i.test(g[k]) ? g[k] : '#f06a1a')), pat: num(i.pat, 0, 5) | 0, sk: num(i.sk, 0, 2) | 0 }; m.paint();
     const rev = num(i.rev, 0, 1e9) | 0, e = i.env || {}; if (rev > this.rev || (rev === this.rev && m.order === 0)) {
       const env = { place: clamp(num(e.place, 0, PLACES.length - 1) | 0, 0, PLACES.length - 1), weather: typeof e.weather === 'string' && Object.hasOwn(WEATHER, e.weather) ? e.weather : 'cumulus', time: num(e.time, 0, 24, 14), alt: num(e.alt, 1000, 9000, 4000), wind: num(e.wind, 0, 14, 4), start: e.start === 'heli' ? 'heli' : 'cliff', race: e.race === 1 ? 1 : 0 }; if (!isWing(env.place)) env.race = 0;
       this.rev = rev; const s = this.h.set; if (ENV.some((k) => s[k] !== env[k])) { this.h.applyEnv(env); this.pushInfo(); }

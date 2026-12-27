@@ -1,23 +1,24 @@
 <!DOCTYPE html>
-<html lang="ka">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ცის ნახტომი</title>
-<meta name="claude:search" content="A 3D skydiving simulator that runs in the browser, in Georgian. The player picks a landscape, weather, time of day, jump altitude and gear colours, leaves a turboprop plane, free-falls, opens a ram-air parachute and lands on a target. Realistic mountains, islands, canyon, volumetric clouds, storms and night skies. Parachute game, flight simulator, HALO jump.">
+<title>Sky Jump</title>
+<meta name="claude:search" content="A 3D skydiving simulator that runs in the browser, in English and Georgian. The player picks a landscape, weather, time of day, jump altitude and gear colours, leaves a turboprop plane, free-falls, opens a ram-air parachute and lands on a target. Realistic mountains, islands, canyon, volumetric clouds, storms and night skies. Parachute game, flight simulator, HALO jump.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="ცის ნახტომი">
-<meta property="og:title" content="ცის ნახტომი: ვინგსუტისა და პარაშუტის სიმულატორი">
-<meta property="og:description" content="ვინგსუტით ფრენა კლდეებს შორის და პარაშუტით ხტომა პირდაპირ ბრაუზერში. მარტო ან ერთად, 5 მოთამაშემდე, უფასოდ და ჩამოტვირთვის გარეშე.">
+<meta property="og:site_name" content="Sky Jump">
+<meta property="og:title" content="Sky Jump: wingsuit and parachute simulator">
+<meta property="og:description" content="Fly a wingsuit between the cliffs and jump with a parachute right in your browser. Alone or with up to 5 players, free and with nothing to download.">
 <meta property="og:url" content="https://lasha-kvara.github.io/cis-nakhtomi/">
-<meta property="og:locale" content="ka_GE">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ka_GE">
 <meta property="og:image" content="https://lasha-kvara.github.io/cis-nakhtomi/share.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
-<meta property="og:image:alt" content="მფრენავი ვინგსუტით რგოლში მიფრინავს ფიორდის ხეობაში">
+<meta property="og:image:alt" content="A wingsuit pilot flying through a hoop in the Dolomites">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="ვინგსუტით ფრენა კლდეებს შორის და პარაშუტით ხტომა პირდაპირ ბრაუზერში. მარტო ან ერთად, 5 მოთამაშემდე, უფასოდ და ჩამოტვირთვის გარეშე.">
+<meta name="description" content="Fly a wingsuit between the cliffs and jump with a parachute right in your browser. Alone or with up to 5 players, free and with nothing to download.">
 <style>
 /*FONTS*/
 :root{color-scheme:dark;--ink:#fff;--dim:#c3cacb;--bg:#10181a;--line:rgba(255,255,255,.2);--hot:#ff5a33;--ok:#ffdf1b;--key:#ffdf1b;--sh:0 1px 10px rgba(0,0,0,.5)}
@@ -198,75 +199,79 @@ input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;ba
 #touch button{background:rgba(14,26,38,.5);border:1px solid rgba(255,255,255,.22);border-radius:16px}#touch #backB{display:none}.slide #touch #backB{display:block}#touch [data-k=KeyG]{font-size:12.5px!important}#touch button:active{background:rgba(255,255,255,.35)}
 kbd{background:rgba(14,26,38,.72);border:1px solid rgba(255,255,255,.18);border-radius:6px}
 @media(max-width:480px){#weather{gap:4px}#sheet #weather button{font-size:13px;font-stretch:75%;padding-inline:0}#top #tabs{gap:3px}#top #tabs button[data-t]{font-size:12.5px;font-stretch:88%;letter-spacing:0}#fps{width:42px;overflow:hidden;white-space:nowrap}#set span{padding:0 7px!important;font-size:13px}}
+#nm form{position:relative}#nmL{position:absolute;right:-8px;top:-8px;min-height:44px;padding:0 12px;border-radius:var(--r1);font-size:15px;font-weight:600;color:var(--dim)}#nmL:hover{color:var(--ink);background:var(--h)}#nmT{padding-right:96px}#top #lng{font-size:14px;font-weight:700}#sheet .how dd{flex:none;white-space:nowrap}
+@media(max-width:480px){#top #lng{position:absolute;right:-1px;top:-62px;min-height:54px;width:38px;background:var(--p);border:1px solid var(--l);border-radius:var(--r1);font-size:13px}#top #gmode button{padding:0 9px}[lang=ka] #sheet .seg button{font-stretch:84%}[lang=en] #gmode [data-v="2"]{text-transform:capitalize}}
+@media(max-height:520px){[lang=en] #gmode [data-v="2"]{text-transform:capitalize}}
 @media(prefers-reduced-motion:reduce){#top button,#open button,#places button{transition:none}}
 @media(max-height:520px) and (pointer:coarse){#touch button{translate:0 34px}}@media (max-width:620px) and (orientation:portrait){#msg{top:35%}}@media (max-height:480px){#msg{top:40%}}
 </style>
 </head>
 <body data-m="load">
-<canvas id="c" aria-label="თამაშის ხედი"></canvas>
-<section id="menu" aria-label="ხტომის მომზადება">
- <h1 class="vh">ცის ნახტომი</h1>
- <div id="top"><div id="gmode"><button data-v="1">ვინგსუტი</button><button data-v="0">პარაშუტი</button><button data-v="2"><span class="xl">დღის </span>გამოწვევა</button></div><div id="tabs"><button data-t="rec">რეკორდები</button><button data-t="gear">აღჭურვილობა</button><button data-t="gfx">პარამეტრები</button><button id="snd" class="ic"></button><button id="full" class="ic" aria-label="სრული ეკრანი" title="სრული ეკრანი"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div></div>
- <div id="where"><div id="open"><button id="who"></button><button id="lic" data-t="car"></button><div id="pname"></div><button id="set" data-t="jump"></button></div><div id="places" aria-label="ადგილი"></div><div id="dayBox"><p id="dayT"></p><ol id="dayL" class="bd" aria-label="დღევანდელი ცხრილი"></ol><p id="dayNo">დღეს ჯერ არავის უფრენია. პირველი შენ იქნები.</p></div><div id="gob"><button id="inv" data-t="coop"><span id="avs"></span><span id="invT"></span></button><button id="go">ხტომა</button></div></div>
- <div id="sheet" hidden><header><span id="shT"></span><button id="shx" aria-label="დახურვა"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+<canvas id="c" aria-label="Game view"></canvas>
+<section id="menu" aria-label="Prepare the jump">
+ <h1 class="vh">Sky Jump</h1>
+ <div id="top"><div id="gmode"><button data-v="1">Wingsuit</button><button data-v="0">Parachute</button><button data-v="2"><span class="xl">Daily </span>challenge</button></div><div id="tabs"><button data-t="rec">Records</button><button data-t="gear">Gear</button><button data-t="gfx">Settings</button><button id="lng" class="ic" data-lang></button><button id="snd" class="ic"></button><button id="full" class="ic" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div></div>
+ <div id="where"><div id="open"><button id="who"></button><button id="lic" data-t="car"></button><div id="pname"></div><button id="set" data-t="jump"></button></div><div id="places" aria-label="Place"></div><div id="dayBox"><p id="dayT"></p><ol id="dayL" class="bd" aria-label="Today's table"></ol><p id="dayNo">Nobody has flown today yet. Be the first.</p></div><div id="gob"><button id="inv" data-t="coop"><span id="avs"></span><span id="invT"></span></button><button id="go">Jump</button></div></div>
+ <div id="sheet" hidden><header><span id="shT"></span><button id="shx" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
  <div class="scr">
-  <div class="pane" data-p="coop" hidden><p class="note">ერთად 5 მოთამაშემდე შეგიძლიათ.</p><div id="coopBox"><div class="row"><input id="coopName" type="text" maxlength="16" placeholder="შენი სახელი" aria-label="შენი სახელი" autocomplete="off"><button id="coopGo"></button></div><div class="row" id="coopLk" hidden><input id="coopLn" readonly aria-label="მოსაწვევი ბმული"><button id="coopCp">კოპირება</button></div><p class="note" id="coopTx" role="status"></p></div><h2>რას თამაშობთ</h2><div id="raceS" class="seg"><button data-v="0">თავისუფალი ფრენა</button><button data-v="1">რბოლა</button></div><p class="note">რბოლა ხეობაში იმართება: ყველა ერთდროულად ხტება და ერთსა და იმავე რგოლებს გადის. იგებს ის, ვინც ბოლო რგოლამდე ყველაზე მცირე დროში მივა. გამოტოვებული რგოლი დროს 2 წამს უმატებს.</p></div>
-  <div class="pane" data-p="car" hidden><p class="note">შეასრულე დავალებები და მიიღე ოთხი ლიცენზია. მიმდინარე ლიცენზიისთვის ნებისმიერი ფრენა ითვლება, „სცადე“ კი რუკასა და ამინდს დავალებისთვის ამზადებს. წინსვლა ამ ბრაუზერში ინახება.</p><div id="carL"></div></div>
+  <div class="pane" data-p="coop" hidden><p class="note">Up to 5 players can play together.</p><div id="coopBox"><div class="row"><input id="coopName" type="text" maxlength="16" placeholder="Your name" aria-label="Your name" autocomplete="off"><button id="coopGo"></button></div><div class="row" id="coopLk" hidden><input id="coopLn" readonly aria-label="Invite link"><button id="coopCp">Copy</button></div><p class="note" id="coopTx" role="status"></p></div><h2>What are you playing</h2><div id="raceS" class="seg"><button data-v="0">Free flight</button><button data-v="1">Race</button></div><p class="note">The race runs down a valley: everyone jumps at the same time and flies the same hoops. Whoever reaches the last hoop in the least time wins. A missed hoop adds 2 seconds.</p></div>
+  <div class="pane" data-p="car" hidden><p class="note">Complete tasks and earn four licenses. Any flight counts toward the current license, and “Try” sets up the map and weather for a task. Progress is saved in this browser.</p><div id="carL"></div></div>
   <div class="pane" data-p="jump">
    <p class="note" id="gmodeN"></p>
-   <div id="startBox"><h2 class="env">საიდან ხტები</h2><div id="start" class="seg env"><button data-v="cliff">კლდიდან</button><button data-v="heli">ვერტმფრენიდან</button></div><h2>მართვა</h2><div id="steer" class="seg"><button data-v="0">კლავიატურა</button><button data-v="1">მაუსი და კლავიატურა</button></div><p class="note">მაუსით: კურსორი საითაც მიგაქვს, იქით მიფრინავ, ღილაკზე დაჭერა კი ყვინთავს. ტელეფონზე თითი ეკრანზე გაასრიალე.</p></div>
-   <div id="altBox" class="env"><h2><label for="alt">სიმაღლე</label><output id="altV"></output></h2><input id="alt" type="range" min="1000" max="9000" step="100"><p class="note" id="altN"></p></div>
-   <h2>რეკორდსმენის აჩრდილი</h2><div id="ghostS" class="seg"><button data-v="1">ჩართული</button><button data-v="0">გამორთული</button></div><p class="note">მარტო ფრენისას საუკეთესო ფრენა შენ გვერდით მეორდება. <span id="ghN"></span></p>
-   <div class="env"><h2>ამინდი</h2><div id="weather"></div>
-   <h2><label for="time">დრო</label><output id="timeV"></output></h2><input id="time" type="range" min="0" max="23.95" step=".05"><div id="times" class="seg"></div>
-   <h2><label for="wind">ქარი მიწასთან</label><output id="windV"></output></h2><input id="wind" type="range" min="0" max="14" step=".5"></div>
+   <div id="startBox"><h2 class="env">Where you jump from</h2><div id="start" class="seg env"><button data-v="cliff">From cliff</button><button data-v="heli">From helicopter</button></div><h2>Steering</h2><div id="steer" class="seg"><button data-v="0">Keyboard</button><button data-v="1">Mouse and keyboard</button></div><p class="note">With the mouse: you fly where you move the cursor, and holding the button dives. On a phone, slide a finger across the screen.</p></div>
+   <div id="altBox" class="env"><h2><label for="alt">Altitude</label><output id="altV"></output></h2><input id="alt" type="range" min="1000" max="9000" step="100"><p class="note" id="altN"></p></div>
+   <h2>Record holder's ghost</h2><div id="ghostS" class="seg"><button data-v="1">On</button><button data-v="0">Off</button></div><p class="note">When you fly alone, the best flight is replayed next to you. <span id="ghN"></span></p>
+   <div class="env"><h2>Weather</h2><div id="weather"></div>
+   <h2><label for="time">Time</label><output id="timeV"></output></h2><input id="time" type="range" min="0" max="23.95" step=".05"><div id="times" class="seg"></div>
+   <h2><label for="wind">Wind near the ground</label><output id="windV"></output></h2><input id="wind" type="range" min="0" max="14" step=".5"></div>
   </div>
   <div class="pane" data-p="gear" hidden>
-   <h2>კომბინეზონი</h2><div class="sw" data-k="suit" data-n="კომბინეზონი"></div>
-   <h2>კომბინეზონის ნახატი</h2><div id="skins" class="seg"></div>
-   <h2>მხრები და ჩანართები</h2><div class="sw" data-k="suit2" data-n="მხრები"></div>
-   <h2>ზოლები</h2><div class="sw" data-k="trim" data-n="ზოლები"></div>
-   <h2>ჩაფხუტი</h2><div class="sw" data-k="helmet" data-n="ჩაფხუტი"></div>
-   <h2>პარაშუტი</h2><svg id="cprev" viewBox="0 0 300 156" role="img" aria-label="პარაშუტის ნიმუში"></svg><div id="pats" class="seg"></div>
-   <h2>გუმბათის ფერი 1</h2><div class="sw" data-k="c1" data-n="გუმბათი 1"></div>
-   <h2>გუმბათის ფერი 2</h2><div class="sw" data-k="c2" data-n="გუმბათი 2"></div>
-   <h2>გუმბათის ფერი 3</h2><div class="sw" data-k="c3" data-n="გუმბათი 3"></div>
+   <h2>Suit</h2><div class="sw" data-k="suit" data-n="Suit"></div>
+   <h2>Suit pattern</h2><div id="skins" class="seg"></div>
+   <h2>Shoulders and panels</h2><div class="sw" data-k="suit2" data-n="Shoulders"></div>
+   <h2>Stripes</h2><div class="sw" data-k="trim" data-n="Stripes"></div>
+   <h2>Helmet</h2><div class="sw" data-k="helmet" data-n="Helmet"></div>
+   <h2>Parachute</h2><svg id="cprev" viewBox="0 0 300 156" role="img" aria-label="Parachute preview"></svg><div id="pats" class="seg"></div>
+   <h2>Canopy color 1</h2><div class="sw" data-k="c1" data-n="Canopy 1"></div>
+   <h2>Canopy color 2</h2><div class="sw" data-k="c2" data-n="Canopy 2"></div>
+   <h2>Canopy color 3</h2><div class="sw" data-k="c3" data-n="Canopy 3"></div>
   </div>
   <div class="pane" data-p="rec" hidden>
-   <div id="recMd" class="seg"><button data-v="0">პარაშუტი</button><button data-v="1">ვინგსუტი</button><button data-v="2">დღის გამოწვევა</button></div><div id="recBy" class="seg"><button data-v="score">ქულები</button><button data-v="time">სისწრაფე</button><button data-v="acc">სიზუსტე</button></div><div id="recPl" class="seg"></div>
-   <p class="note" id="recWhy"></p><ol id="recs" class="bd"></ol><p id="recNo">ჯერ არცერთი ხტომა არ არის ჩაწერილი. გადახტი და შენი შედეგი აქ გამოჩნდება.</p>
-   <p class="note">ცხრილი საერთოა: აქ ყველა მოთამაშის საუკეთესო შედეგი ჩანს.</p>
-   <h2>როგორ გროვდება ქულები</h2><dl class="how" id="howW"><div><dt>რელიეფთან ახლოს ფრენა, 60 მეტრზე ახლოს</dt><dd>3000-მდე</dd></div><div><dt>რგოლი, სერიაში მეტი</dt><dd>100–250</dd></div><div><dt>ოქროს რგოლი</dt><dd>250–400</dd></div><div><dt>მეგობართან 30 მეტრზე ახლოს ფრენა</dt><dd>900-მდე</dd></div><div><dt>სიზუსტე</dt><dd>1500-მდე</dd></div><div><dt>რბილი დაფრენა</dt><dd>1000-მდე</dd></div><div><dt>სწრაფი ჩაფრენა სამიზნემდე</dt><dd>1000-მდე</dd></div><div><dt>300 და 350 კმ/სთ</dt><dd>150 და 350</dd></div><div><dt>გახსნა სამიზნიდან 130–280 მეტრ სიმაღლეზე</dt><dd>250</dd></div><div><dt>კასრი</dt><dd>700-მდე</dd></div></dl><dl class="how" id="howP"><div><dt>სიზუსტე</dt><dd>1500-მდე</dd></div><div><dt>რბილი დაფრენა</dt><dd>1000-მდე</dd></div><div><dt>სწრაფი დაშვება სამიზნემდე</dt><dd>1000-მდე</dd></div><div><dt>რგოლი, სერიაში მეტი</dt><dd>100–250</dd></div><div><dt>ოქროს რგოლი</dt><dd>250–400</dd></div><div><dt>ხელჩაკიდებული ფრენა</dt><dd>900-მდე</dd></div><div><dt>ყვინთვა 245 და 290 კმ/სთ-ზე</dt><dd>150 და 350</dd></div><div><dt>გახსნა 740–950 მეტრზე</dt><dd>250</dd></div><div><dt>ილეთები, გამეორებისას ნაკლები</dt><dd>900-მდე</dd></div></dl>
+   <div id="recMd" class="seg"><button data-v="0">Parachute</button><button data-v="1">Wingsuit</button><button data-v="2">Daily challenge</button></div><div id="recBy" class="seg"><button data-v="score">Points</button><button data-v="time">Speed</button><button data-v="acc">Accuracy</button></div><div id="recPl" class="seg"></div>
+   <p class="note" id="recWhy"></p><ol id="recs" class="bd"></ol><p id="recNo">No jumps recorded yet. Jump and your result will appear here.</p>
+   <p class="note">The table is shared: it shows the best result of every player.</p>
+   <h2>How points are earned</h2><dl class="how" id="howW"><div><dt>Flying close to the terrain, under 60 meters</dt><dd>up to 3000</dd></div><div><dt>Hoop, more in a streak</dt><dd>100–250</dd></div><div><dt>Golden hoop</dt><dd>250–400</dd></div><div><dt>Flying within 30 meters of a friend</dt><dd>up to 900</dd></div><div><dt>Accuracy</dt><dd>up to 1500</dd></div><div><dt>Soft landing</dt><dd>up to 1000</dd></div><div><dt>Fast flight to the target</dt><dd>up to 1000</dd></div><div><dt>300 and 350 km/h</dt><dd>150 and 350</dd></div><div><dt>Opening 130–280 meters above the target</dt><dd>250</dd></div><div><dt>Roll</dt><dd>up to 700</dd></div></dl><dl class="how" id="howP"><div><dt>Accuracy</dt><dd>up to 1500</dd></div><div><dt>Soft landing</dt><dd>up to 1000</dd></div><div><dt>Fast descent to the target</dt><dd>up to 1000</dd></div><div><dt>Hoop, more in a streak</dt><dd>100–250</dd></div><div><dt>Golden hoop</dt><dd>250–400</dd></div><div><dt>Flying hand in hand</dt><dd>up to 900</dd></div><div><dt>Dive at 245 and 290 km/h</dt><dd>150 and 350</dd></div><div><dt>Opening at 740–950 meters</dt><dd>250</dd></div><div><dt>Tricks, less when repeated</dt><dd>up to 900</dd></div></dl>
   </div>
   <div class="pane" data-p="gfx" hidden>
+   <h2>Language</h2><div id="langS" class="seg"><button data-lang="en" lang="en">English</button><button data-lang="ka" lang="ka">ქართული</button></div>
    <div id="gfx"></div>
-   <h2><label for="sharp">სიმკვეთრე</label><output id="sharpV"></output></h2><input id="sharp" type="range" min="0" max="1" step=".05">
-   <h2><label for="bright">სიკაშკაშე</label><output id="brightV"></output></h2><input id="bright" type="range" min="-1" max="1" step=".1">
-   <h2><label for="fov">ხედვის კუთხე</label><output id="fovV"></output></h2><input id="fov" type="range" min="-10" max="25" step="1">
-   <h2>მართვა</h2>
+   <h2><label for="sharp">Sharpness</label><output id="sharpV"></output></h2><input id="sharp" type="range" min="0" max="1" step=".05">
+   <h2><label for="bright">Brightness</label><output id="brightV"></output></h2><input id="bright" type="range" min="-1" max="1" step=".1">
+   <h2><label for="fov">Field of view</label><output id="fovV"></output></h2><input id="fov" type="range" min="-10" max="25" step="1">
+   <h2>Steering</h2>
    <div id="keys">
-    <p class="note"><kbd>Space</kbd>გადახტომა, შემდეგ პარაშუტის გახსნა</p><p class="note"><kbd>W A S D</kbd>ვარდნისას სრიალი, მობრუნება, შენელება</p><p class="note"><kbd>Shift</kbd>თავით ქვემოთ ყვინთვა, 300 კმ/სთ-მდე</p><p class="note"><kbd>G</kbd>დაიჭირე: მიფრინავ მეგობართან და ხელს ჩაჰკიდებ; დააჭირე: გაუშვებ</p><p class="note"><kbd>Q E R F</kbd>კასრი და სალტო</p><p class="note"><kbd>W A S D</kbd>ვინგსუტით: ცხვირი ქვემოთ, დახრა, ცხვირი ზემოთ</p><p class="note"><kbd>Q E</kbd>ვინგსუტით: კასრი</p><p class="note"><kbd>A D S W</kbd>გუმბათით: მართვა, მუხრუჭი, დაჩქარება</p><p class="note"><kbd>F</kbd>გუმბათის ქვეშ დროის აჩქარება</p><p class="note"><kbd>1–8</kbd>ამინდის შეცვლა ჰაერში</p><p class="note"><kbd>N</kbd>დღე და ღამე</p><p class="note"><kbd>V</kbd>კამერა; თაგვით მიმოხედვა, გორგოლაჭით მასშტაბი</p><p class="note"><kbd>T</kbd>შენელებული კადრი</p><p class="note"><kbd>H</kbd>ეკრანის გასუფთავება</p><p class="note"><kbd>P</kbd>პაუზა</p><p class="note"><kbd>Esc</kbd>მენიუ</p>
+    <p class="note"><kbd>Space</kbd>Jump, then open the parachute</p><p class="note"><kbd>W A S D</kbd>In free fall: glide, turn, slow down</p><p class="note"><kbd>Shift</kbd>Head-down dive, up to 300 km/h</p><p class="note"><kbd>G</kbd>Hold: you fly to a friend and join hands; press: let go</p><p class="note"><kbd>Q E R F</kbd>Barrel roll and flip</p><p class="note"><kbd>W A S D</kbd>Wingsuit: nose down, bank, nose up</p><p class="note"><kbd>Q E</kbd>Wingsuit: barrel roll</p><p class="note"><kbd>A D S W</kbd>Canopy: steer, brake, speed up</p><p class="note"><kbd>F</kbd>Fast-forward under the canopy</p><p class="note"><kbd>1–8</kbd>Change the weather in the air</p><p class="note"><kbd>N</kbd>Day and night</p><p class="note"><kbd>V</kbd>Camera; look around with the mouse, zoom with the wheel</p><p class="note"><kbd>T</kbd>Slow motion</p><p class="note"><kbd>H</kbd>Hide the display</p><p class="note"><kbd>P</kbd>Pause</p><p class="note"><kbd>Esc</kbd>Menu</p>
    </div>
   </div>
  </div>
  </div>
 </section>
-<section id="hud" aria-label="ხელსაწყოები">
-<ol id="brd" class="bd" hidden aria-label="ლიდერბორდი"></ol>
+<section id="hud" aria-label="Instruments">
+<ol id="brd" class="bd" hidden aria-label="Leaderboard"></ol>
  <svg id="arcs" viewBox="-250 -250 500 500" aria-hidden="true"><path class="bg" d="M-190 150A242 242 0 0 1 -190 -150"/><path id="aS" pathLength="100" d="M-190 150A242 242 0 0 1 -190 -150"/><path class="bg" d="M190 150A242 242 0 0 0 190 -150"/><path id="aA" pathLength="100" d="M190 150A242 242 0 0 0 190 -150"/></svg>
- <div id="rS2" class="rd"><b id="hS"></b>კმ/სთ<div id="hV" hidden></div></div><div id="rA" class="rd"><b id="hAlt"></b><span id="hU"></span></div>
+ <div id="rS2" class="rd"><b id="hS"></b>km/h<div id="hV" hidden></div></div><div id="rA" class="rd"><b id="hAlt"></b><span id="hU"></span></div>
  <div id="tagsBox"></div>
  <div id="pts"><b id="ptsV"></b><span id="ptsG"></span><i id="ptsP" hidden></i><div id="toasts"></div></div>
- <div id="goal" hidden><b>დავალება</b><span id="goalT"></span></div>
+ <div id="goal" hidden><b>Task</b><span id="goalT"></span></div>
  <div id="msg" role="status" hidden></div><div id="help"></div>
- <div id="btm"><span class="bk" hidden><b id="bl"></b></span><div><svg viewBox="0 0 100 100" aria-hidden="true"><g id="arrow"><path d="M50 8L78 84L50 68L22 84Z"/></g></svg><span>სამიზნე <b id="hD"></b></span></div><div class="w" id="wnd"><svg viewBox="0 0 100 100" aria-hidden="true"><g id="wArrow"><path d="M50 8L78 84L50 68L22 84Z"/></g></svg><span>ქარი <b id="hW"></b> მ/წმ</span></div><span class="bk" hidden><b id="br"></b></span></div>
- <div id="wx"><button id="qb" aria-expanded="false" aria-label="ამინდის შეცვლა" title="ამინდის შეცვლა"></button><div id="quick" hidden></div><div id="fps"></div></div>
- <div id="touch"><button data-k="KeyA" style="left:14px;bottom:80px" aria-label="მარცხნივ">◀</button><button data-k="KeyD" style="left:146px;bottom:80px" aria-label="მარჯვნივ">▶</button><button data-k="KeyW" style="left:80px;bottom:114px" aria-label="წინ">▲</button><button data-k="KeyS" style="left:80px;bottom:46px" aria-label="მუხრუჭი">▼</button><button data-k="KeyG" style="right:16px;bottom:50px;font-size:14px">ხელი</button><button data-k="KeyR" style="right:88px;bottom:50px;font-size:14px">სალტო</button><button data-k="Space" style="right:16px;bottom:120px;width:96px;font-size:15px">ხტომა</button><button data-k="KeyV" style="right:16px;bottom:190px;width:52px;height:44px;font-size:13px">ხედი</button><button data-k="KeyB" id="backB" style="right:76px;bottom:190px;width:58px;height:44px;font-size:13px">უკან</button></div>
+ <div id="btm"><span class="bk" hidden><b id="bl"></b></span><div><svg viewBox="0 0 100 100" aria-hidden="true"><g id="arrow"><path d="M50 8L78 84L50 68L22 84Z"/></g></svg><span>Target <b id="hD"></b></span></div><div class="w" id="wnd"><svg viewBox="0 0 100 100" aria-hidden="true"><g id="wArrow"><path d="M50 8L78 84L50 68L22 84Z"/></g></svg><span>Wind <b id="hW"></b> m/s</span></div><span class="bk" hidden><b id="br"></b></span></div>
+ <div id="wx"><button id="qb" aria-expanded="false" aria-label="Change the weather" title="Change the weather"></button><div id="quick" hidden></div><div id="fps"></div></div>
+ <div id="touch"><button data-k="KeyA" style="left:14px;bottom:80px" aria-label="Left">◀</button><button data-k="KeyD" style="left:146px;bottom:80px" aria-label="Right">▶</button><button data-k="KeyW" style="left:80px;bottom:114px" aria-label="Forward">▲</button><button data-k="KeyS" style="left:80px;bottom:46px" aria-label="Brake">▼</button><button data-k="KeyG" style="right:16px;bottom:50px;font-size:14px">Hand</button><button data-k="KeyR" style="right:88px;bottom:50px;font-size:14px">Flip</button><button data-k="Space" style="right:16px;bottom:120px;width:96px;font-size:15px">Jump</button><button data-k="KeyV" style="right:16px;bottom:190px;width:52px;height:44px;font-size:13px">View</button><button data-k="KeyB" id="backB" style="right:76px;bottom:190px;width:58px;height:44px;font-size:13px">Back</button></div>
 </section>
 <button id="back" hidden></button>
-<section id="res" aria-label="შედეგი"><h2 id="rT"></h2><p id="rD"></p><div id="rS"></div><div id="race" hidden><h2 id="raceT"></h2><ol id="podium" aria-label="პოდიუმი"></ol><ol id="raceL" class="bd"></ol><p id="raceW">მეგობრები ჯერ ჰაერში არიან. ახალი რბოლა მათი დაფრენის შემდეგ დაიწყება.</p></div><div id="carR" hidden></div><ol id="pair" class="bd" hidden></ol><h3 class="bh" id="resH">რეკორდები</h3><ol id="resTop" class="bd"></ol><button id="again" class="pri">კიდევ ერთხელ</button><button id="toMenu" class="sec">მენიუ</button><dl id="rows"></dl></section>
-<dialog id="nm" aria-labelledby="nmT"><form id="nmF"><h2 id="nmT">რა გქვია?</h2><p>ამ სახელით ჩაიწერება შენი შედეგები ლიდერბორდში.</p><input id="nmI" type="text" maxlength="16" aria-labelledby="nmT" aria-describedby="nmE" autocomplete="nickname"><p id="nmE" role="alert"></p><button class="pri">შენახვა</button><button type="button" id="nmX" class="sec">გაუქმება</button></form></dialog>
-<div id="load"><svg viewBox="0 0 200 190"><path d="M10 78C14 22 60 4 100 4s86 18 90 74c-9-9-22-9-30 0-8-9-22-9-30 0-8-9-52-9-60 0-8-9-22-9-30 0-8-9-21-9-30 0z" fill="#ff5a33"/><path d="M70 78c2-46 14-74 30-74s28 28 30 74c-8-9-52-9-60 0z" fill="#f3f1ea"/><path d="M10 78l86 74M40 78l57 74M70 78l28 74M130 78l-28 74M160 78l-57 74M190 78l-86 74" stroke="#0e2233" stroke-width="1.6"/><path d="M100 146a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm-7 15h14l3 15-5 13h-3l-1-10h-2l-1 10h-3l-5-13z" fill="#0e2233"/></svg><h1>ცის ნახტომი</h1><div id="bar"><div id="lb"></div></div><div id="lt">იტვირთება</div></div>
+<section id="res" aria-label="Result"><h2 id="rT"></h2><p id="rD"></p><div id="rS"></div><div id="race" hidden><h2 id="raceT"></h2><ol id="podium" aria-label="Podium"></ol><ol id="raceL" class="bd"></ol><p id="raceW">Your friends are still in the air. A new race starts after they land.</p></div><div id="carR" hidden></div><ol id="pair" class="bd" hidden></ol><h3 class="bh" id="resH">Records</h3><ol id="resTop" class="bd"></ol><button id="again" class="pri">Play again</button><button id="toMenu" class="sec">Menu</button><dl id="rows"></dl></section>
+<dialog id="nm" aria-labelledby="nmT"><form id="nmF"><button type="button" id="nmL" data-lang></button><h2 id="nmT">Who's flying?</h2><p>Your results will appear on the leaderboard under this name.</p><input id="nmI" type="text" maxlength="16" aria-labelledby="nmT" aria-describedby="nmE" autocomplete="nickname"><p id="nmE" role="alert"></p><button class="pri">Save</button><button type="button" id="nmX" class="sec">Cancel</button></form></dialog>
+<div id="load"><svg viewBox="0 0 200 190"><path d="M10 78C14 22 60 4 100 4s86 18 90 74c-9-9-22-9-30 0-8-9-22-9-30 0-8-9-52-9-60 0-8-9-22-9-30 0-8-9-21-9-30 0z" fill="#ff5a33"/><path d="M70 78c2-46 14-74 30-74s28 28 30 74c-8-9-52-9-60 0z" fill="#f3f1ea"/><path d="M10 78l86 74M40 78l57 74M70 78l28 74M130 78l-28 74M160 78l-57 74M190 78l-86 74" stroke="#0e2233" stroke-width="1.6"/><path d="M100 146a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm-7 15h14l3 15-5 13h-3l-1-10h-2l-1 10h-3l-5-13z" fill="#0e2233"/></svg><h1>Sky Jump</h1><div id="bar"><div id="lb"></div></div><div id="lt">Loading</div></div>
 <script>/*JS*/</script>
 </body>
 </html>
