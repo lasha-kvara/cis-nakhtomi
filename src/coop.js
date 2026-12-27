@@ -35,7 +35,7 @@ class Mate {
     if (this.st.sc !== this.sc) { this.sc = this.st.sc; this.co.h.changed(); }
   }
   build() { MATID.v = 3 + this.slot; this.hero = new Character(); this.can = new Canopy(); MATID.v = 0; this.group = [this.hero.group, this.can.group]; this.hide(); this.paint(); }
-  paint() { if (!this.hero || !this.info) return; const { g, pat } = this.info, H = this.hero.col, C = this.can.col; H.uA.value.set(g[0]); H.uB.value.set(g[1]); H.uC.value.set(g[2]); H.uH.value.set(g[3]); C.uA.value.set(g[4]); C.uB.value.set(g[5]); C.uC.value.set(g[6]); C.uPat.value = pat; }
+  paint() { if (!this.hero || !this.info) return; const { g, pat, sk } = this.info, H = this.hero.col, C = this.can.col; H.uA.value.set(g[0]); H.uB.value.set(g[1]); H.uC.value.set(g[2]); H.uH.value.set(g[3]); C.uA.value.set(g[4]); C.uB.value.set(g[5]); C.uC.value.set(g[6]); C.uPat.value = pat; H.uSk.value = sk; }
   hide() { if (this.hero) this.hero.group.visible = this.can.group.visible = false; this.live = false; }
 }
 
@@ -77,7 +77,7 @@ export class Coop {
   drop(id) { const m = this.mates.get(id); if (!m) return; this.mates.delete(id); this.exitSet.delete(id); m.hide(); if (m.info) this.gone = m.info.name; if (m.hero) this.pool[m.slot] = m; }
   pushInfo() {
     if (!this.sess) return; const s = this.h.set; const env = Object.fromEntries(ENV.map((k) => [k, s[k]]));
-    this.sess.presence({ i: { t: this.joined, n: this.name, env, rev: this.rev, run: this.run, g: GEAR.map((k) => s[k]), pat: s.pat, j: this.jumpAt ? [this.run, r2(this.jumpAt)] : 0 } }).catch(() => {});
+    this.sess.presence({ i: { t: this.joined, n: this.name, env, rev: this.rev, run: this.run, g: GEAR.map((k) => s[k]), pat: s.pat, sk: s.skin, j: this.jumpAt ? [this.run, r2(this.jumpAt)] : 0 } }).catch(() => {});
   }
   pushTop() { if (this.sess) this.sess.presence({ r: this.h.top() }).catch(() => {}); }
   envChanged() { if (!this.sess) return; this.rev++; this.pushInfo(); }
@@ -97,7 +97,7 @@ export class Coop {
     if (this.mates.size) { if (this.cnt !== this.mates.size) { this.cnt = this.mates.size; this.h.changed(); } this.setS('paired'); } else { this.cnt = 0; if (!(this.p2p && ['full', 'error'].includes(this.status))) this.setS('waiting'); }
   }
   readInfo(m, i) {
-    const g = Array.isArray(i.g) ? i.g : []; m.info = { name: cleanName(i.n) || 'მოთამაშე ' + (m.order + 1), g: GEAR.map((_, k) => (/^#[0-9a-f]{6}$/i.test(g[k]) ? g[k] : '#f06a1a')), pat: num(i.pat, 0, 3) | 0 }; m.paint();
+    const g = Array.isArray(i.g) ? i.g : []; m.info = { name: cleanName(i.n) || 'მოთამაშე ' + (m.order + 1), g: GEAR.map((_, k) => (/^#[0-9a-f]{6}$/i.test(g[k]) ? g[k] : '#f06a1a')), pat: num(i.pat, 0, 5) | 0, sk: num(i.sk, 0, 2) | 0 }; m.paint();
     const rev = num(i.rev, 0, 1e9) | 0, e = i.env || {}; if (rev > this.rev || (rev === this.rev && m.order === 0)) {
       const env = { place: clamp(num(e.place, 0, PLACES.length - 1) | 0, 0, PLACES.length - 1), weather: typeof e.weather === 'string' && Object.hasOwn(WEATHER, e.weather) ? e.weather : 'cumulus', time: num(e.time, 0, 24, 14), alt: num(e.alt, 1000, 9000, 4000), wind: num(e.wind, 0, 14, 4), start: e.start === 'heli' ? 'heli' : 'cliff', race: e.race === 1 ? 1 : 0 }; if (!isWing(env.place)) env.race = 0;
       this.rev = rev; const s = this.h.set; if (ENV.some((k) => s[k] !== env[k])) { this.h.applyEnv(env); this.pushInfo(); }

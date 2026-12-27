@@ -28,7 +28,8 @@ export const midX = (w, z) => ss(-450, -1300, z) * ss(-5330, -4600, z) * (w.a * 
 export const isWing = (i) => !!PLACES[i]?.w;
 export const TIMES = [['გარიჟრაჟი', 5.55], ['დღე', 14.2], ['მზის ჩასვლა', 18.35], ['ღამე', 23.6]];
 export const SW = ['#d3261c', '#f06a1a', '#f3c11c', '#7fb52a', '#0f8a4b', '#0fa3a3', '#1f6fe0', '#16254f', '#6c35b8', '#e0418f', '#f2f1ec', '#8b9094', '#15181b'];
-export const PATS = ['ზოლები', 'ტალღა', 'ჭადრაკი', 'ხუთჯვრიანი'];
+export const PATS = ['ზოლები', 'ტალღა', 'ჭადრაკი', 'ხუთჯვრიანი', 'მზე', 'ვარსკვლავები'];
+export const SKINS = ['კლასიკური', 'ელვა', 'ოქრო'];
 export const MODES = [['auto', 'ავტო'], ['1', 'სრული'], ['.67', 'ხარისხი'], ['.5', 'ბალანსი'], ['.4', 'სიჩქარე']];
 // graphics: every preset is only a set of the individual switches below
 export const GFX = {
