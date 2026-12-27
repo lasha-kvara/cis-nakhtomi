@@ -103,13 +103,18 @@ export class Props {
     if (this.vil) this.vil.forEach((v) => { this.root.remove(v); v.dispose(); }); this.vil = [];
     this.air.position.y = S.uGround.value; this.obst = [];
     const r = rng(11 + place), CS = 420, map = new Map(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3(), col = new THREE.Color();
-    const add = (type, x, z, h, w) => { const y = ter.height(x, z) - .15; const k = type + Math.floor(x / CS) + ',' + Math.floor(z / CS); let c = map.get(k); if (!c) map.set(k, c = { type, m: [], c: [], x: 0, z: 0, y: 0 }); e.set((r() - .5) * .08, r() * 6.28, (r() - .5) * .08); q.setFromEuler(e); p.set(x, y, z); s.set(h * w, h, h * w); m.compose(p, q, s); c.m.push(...m.elements); const t = .7 + r() * .6; col.setRGB(t * (.9 + r() * .35), t, t * (.8 + r() * .3)); c.c.push(col.r, col.g, col.b); c.x += x; c.z += z; c.y += y; if (type !== 'shr') this.obst.push(x, z, h, type === 'pal' ? .8 : h * .16); };
+    const add = (type, x, z, h, w, k0, k1 = 1) => { const y = ter.height(x, z) - .15; const k = type + Math.floor(x / CS) + ',' + Math.floor(z / CS); let c = map.get(k); if (!c) map.set(k, c = { type, m: [], c: [], x: 0, z: 0, y: 0 }); e.set((r() - .5) * .08, r() * 6.28, (r() - .5) * .08); q.setFromEuler(e); p.set(x, y, z); s.set(h * w, h, h * w); m.compose(p, q, s); c.m.push(...m.elements); const t = .7 + r() * .6; col.setRGB(t * (.9 + r() * .35), t, t * (.8 + r() * .3)); if (k0) { col.r *= k0; col.g *= k1; } c.c.push(col.r, col.g, col.b); c.x += x; c.z += z; c.y += y; if (type !== 'shr') this.obst.push(x, z, h, type === 'pal' ? .8 : h * .16); };
     const step = biome === 2 ? 15 : biome === 1 ? 9.6 : 8.8, R = biome === 1 ? 3000 : 3300, X0 = wg ? -1500 : -R, Z0 = wg ? -5750 : -R, Z1 = D.w?.dol ? 1800 : wg ? 1000 : R; let n = 0;
     for (let z = Z0; z < Z1; z += step) for (let x = X0; x < -X0; x += step) {
       const X = x + (r() - .5) * step * .95, Z = z + (r() - .5) * step * .95; const sp = ter.splat(X, Z); let d = sp[0]; const rr = r();
       if (sp[2] > .4 && sp[3] > 10 && rr < .055) d = 1; // garden trees
       if (d < .3 + rr * .45 || n > 230000) continue; const h = ter.height(X, Z); if (h < (biome === 3 ? .5 : 2)) continue; n++;
-      if (biome === 0) { const con = D.w?.dol ? rr < .93 : h + D.sn > 240 + r() * 500 || sp[2] < .3 && ((Math.sin(X * .004) + Math.sin(Z * .0051 + 2)) > .1); con ? add('con', X, Z, 11 + r() * 13, .8 + r() * .35) : add('bro', X, Z, 8 + r() * 8, 1 + r() * .3); }
+      if (D.w?.dol) { // spruce of mixed age, larch groves, broadleaf only in groups lower down
+        const a = Math.sin(X * .0061 + 1.7 * Math.sin(Z * .0037)) + Math.sin(Z * .0083 + 1.3 * Math.sin(X * .0049 + 1)), age = .5 + .5 * Math.sin(X * .0137 + 2 * Math.sin(Z * .0091 + 4)) * Math.cos(Z * .0119), g = r();
+        if (a < -1.05 && Z > -1500 && g < .6 || g < .012) add('bro', X, Z, 7 + r() * 9, .85 + r() * .35, .8 + r() * .5);
+        else if (g < sstep(.5, 1.7, a) * .7) add('con', X, Z, 12 + r() * 12, 1 + r() * .3, 1.5 + r() * .5, 1.28);
+        else add('con', X, Z, (8 + r() * 12) * (.62 + .85 * age), .7 + r() * .45, .72 + .5 * age, .72 + .4 * age);
+      } else if (biome === 0) { const con = h + D.sn > 240 + r() * 500 || sp[2] < .3 && ((Math.sin(X * .004) + Math.sin(Z * .0051 + 2)) > .1); con ? add('con', X, Z, 11 + r() * 13, .8 + r() * .35) : add('bro', X, Z, 8 + r() * 8, 1 + r() * .3); }
       else if (biome === 1) (h < 45 && rr < .75) || r() < .16 ? add('pal', X, Z, 9 + r() * 8, .9 + r() * .3) : add('bro', X, Z, 8 + r() * 10, 1.1 + r() * .4);
       else if (biome === 3) r() < .5 ? add('pal', X, Z, 8 + r() * 8, .9 + r() * .3) : add('shr', X, Z, 1.2 + r() * 2, 1.2);
       else r() < .06 ? add('sag', X, Z, 4 + r() * 4, 1) : add('shr', X, Z, 1.5 + r() * 2.2, 1.2);
